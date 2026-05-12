@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 5 · ESP32-S3 como teclado USB (HID) — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html" class="active">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 5 · 4 aulas · ~50 min</div>
+  <h1>ESP32-S3 como teclado USB</h1>
+  <p>Aqui está a mágica: o ESP32-S3 vai se passar por um teclado. O PC nem vai saber que é uma placa — pra ele, é só mais um teclado normal mandando teclas.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-51">5.1 · O que é USB HID</a>
+    <a href="#aula-52">5.2 · Enviando uma tecla</a>
+    <a href="#aula-53">5.3 · Teste no Bloco de Notas</a>
+    <a href="#aula-54">5.4 · Proteção contra repetição</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 5.1 ========== -->
+    <section class="lesson" id="aula-51">
+      <h2><span class="num">5.1</span> O que é USB HID</h2>
+
+      <p>HID significa <strong>Human Interface Device</strong> — Dispositivo de Interface Humana. É a classe USB que define como teclados, mouses, joysticks e controles falam com o computador. É um padrão tão antigo e bem suportado que <em>nenhum sistema operacional precisa de driver pra entender</em> — Windows, macOS, Linux, todos os jogos, tudo aceita HID nativamente.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Como o ESP32-S3 aparece como teclado para o PC">
+          <!-- ESP32 -->
+          <g transform="translate(60,80)">
+            <rect width="180" height="120" rx="10" fill="#131c2e" stroke="#a3e635" stroke-width="2"/>
+            <text x="90" y="36" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="14" font-weight="700">ESP32-S3</text>
+            <text x="90" y="70" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">"ei PC, eu sou</text>
+            <text x="90" y="86" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">um teclado normal"</text>
+            <text x="90" y="108" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="11">[ASCII: ESPAÇO]</text>
+          </g>
+
+          <!-- USB cabo -->
+          <path d="M 240 140 Q 320 110 400 140" stroke="#38bdf8" stroke-width="3" fill="none"/>
+          <text x="320" y="120" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11">USB HID</text>
+
+          <!-- PC -->
+          <g transform="translate(420,60)">
+            <rect width="280" height="160" rx="10" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="14" y="14" width="252" height="100" rx="6" fill="#0a1120"/>
+            <text x="140" y="50" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">Gerenciador de Dispositivos</text>
+            <text x="30" y="78" fill="#94a3b8" font-family="Inter" font-size="11">⌨️ Teclado HID</text>
+            <text x="30" y="98" fill="#94a3b8" font-family="Inter" font-size="11">⌨️ Teclado HID  ← (esse é o ESP)</text>
+            <text x="140" y="138" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">o PC nunca sabe a diferença</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">O ESP32-S3 se anuncia como teclado USB. Pro Windows / macOS / qualquer game, é igual a qualquer teclado de R$ 50 da prateleira.</div>
+      </div>
+
+      <h3>Por que isso é incrível</h3>
+      <ul>
+        <li><strong>Zero driver no PC.</strong> Pluga e funciona.</li>
+        <li><strong>Funciona com qualquer game.</strong> O game só precisa aceitar a tecla — e qualquer game aceita.</li>
+        <li><strong>Funciona em qualquer sistema.</strong> Windows, Linux, macOS, Steam Deck, Raspberry Pi, …</li>
+        <li><strong>Robusto.</strong> USB HID é estável desde 1996. Não tem "biblioteca quebrando".</li>
+      </ul>
+
+      <h3>Por que o ESP32-S3 (e não o S2 ou o original)?</h3>
+      <p>O ESP32 original <strong>não tem USB nativo</strong> — você precisaria de um chip extra (tipo o FT232) só pra fingir teclado. Já o <strong>ESP32-S2</strong> e o <strong>ESP32-S3</strong> têm USB nativo no chip. O S3 é a escolha mais comum hoje porque tem mais memória e suporte.</p>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Olha o conector!</div>
+        <p>Algumas placas ESP32-S3 têm <strong>dois USB-C</strong>: um conectado ao chip USB-Serial (CDC) e outro ao USB nativo do S3. <strong>Pra HID, use o USB nativo</strong>. A serigrafia geralmente indica qual é qual. Se sua placa tem só um, ele é o nativo.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 5.2 ========== -->
+    <section class="lesson" id="aula-52">
+      <h2><span class="num">5.2</span> Enviando uma tecla</h2>
+
+      <p>Vamos fazer o ESP enviar a tecla <code class="inline">ESPAÇO</code> quando o botão for apertado. É só isso.</p>
+
+      <h3>Configurando a IDE pro modo HID</h3>
+      <p>Antes de compilar, três opções no menu <strong>Tools</strong> precisam estar corretas:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Opção</th><th>Valor</th><th>Por quê</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Board</strong></td><td>ESP32S3 Dev Module</td><td>Casa com a placa.</td></tr>
+            <tr><td><strong>USB Mode</strong></td><td>Hardware CDC and JTAG</td><td>Modo nativo, permite HID.</td></tr>
+            <tr><td><strong>USB CDC On Boot</strong></td><td>Enabled</td><td>Mantém o monitor serial vivo.</td></tr>
+            <tr><td><strong>Upload Mode</strong></td><td>UART0 / Hardware CDC</td><td>Padrão. Funciona pra programar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>O código</h3>
+      <div class="code-block">
+        <div class="code-head"><span>botao_envia_tecla.ino</span></div>
+<pre><code>#include "USB.h"
+#include "USBHIDKeyboard.h"
+
+USBHIDKeyboard Keyboard;
+
+#define BUTTON_PIN 4
+
+bool lastReading = HIGH;
+bool stableState = HIGH;
+unsigned long lastChange = 0;
+const unsigned long debounceMs = 30;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+
+  Keyboard.begin();   // anuncia o teclado HID
+  USB.begin();        // sobe a stack USB
+
+  Serial.println("Pronto. Apertou = tecla ESPACO no PC.");
+}
+
+void loop() {
+  bool reading = digitalRead(BUTTON_PIN);
+  if (reading != lastReading) {
+    lastChange = millis();
+    lastReading = reading;
+  }
+  if (millis() - lastChange &gt; debounceMs && reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) {
+      // PRESS confirmado!
+      Keyboard.write(' ');   // envia ESPAÇO
+      Serial.println("→ enviou ESPACO");
+    }
+  }
+}</code></pre>
+      </div>
+
+      <h3>Outras teclas comuns</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Caracteres simples</h4>
+          <ul>
+            <li><code class="inline">Keyboard.write(' ');</code> — espaço</li>
+            <li><code class="inline">Keyboard.write('a');</code> — letra a</li>
+            <li><code class="inline">Keyboard.write('1');</code> — número 1</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Teclas especiais</h4>
+          <ul>
+            <li><code class="inline">Keyboard.press(KEY_RETURN);</code> — Enter</li>
+            <li><code class="inline">Keyboard.press(KEY_LEFT_ARROW);</code></li>
+            <li><code class="inline">Keyboard.press(KEY_F1);</code></li>
+            <li><code class="inline">Keyboard.releaseAll();</code> — solta tudo</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">🔑 <code class="inline">write()</code> vs <code class="inline">press()</code> vs <code class="inline">release()</code></div>
+        <p><code class="inline">write(c)</code> é "tecla pressionada e solta na mesma hora" — equivalente a <code class="inline">press(c)</code> seguido de <code class="inline">release(c)</code>. Use <code class="inline">press/release</code> quando precisa <em>segurar</em> a tecla, por exemplo, jogo que detecta "tecla pressionada por X segundos".</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 5.3 ========== -->
+    <section class="lesson" id="aula-53">
+      <h2><span class="num">5.3</span> Teste no Bloco de Notas</h2>
+
+      <p><strong>Não pule esse passo.</strong> Antes de abrir o game, valida no editor de texto mais bobo que existe — isso elimina a dúvida "será que é o game que tá filtrando?". Se aparece o espaço no Bloco de Notas, o ESP está funcionando.</p>
+
+      <h3>Roteiro de teste</h3>
+      <ol>
+        <li>Abra o <strong>Bloco de Notas</strong> (Windows) ou <strong>TextEdit</strong> (macOS) ou qualquer editor.</li>
+        <li>Clique <em>dentro</em> da janela do editor pra ele ter foco.</li>
+        <li>Aperte o botão arcade.</li>
+        <li>Deve aparecer um espaço (cursor pulou pra direita).</li>
+        <li>Aperta 5 vezes seguidas: 5 espaços.</li>
+      </ol>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" aria-label="Bloco de Notas recebendo espaços">
+          <rect x="20" y="20" width="680" height="180" rx="8" fill="#f1f5f9"/>
+          <!-- Title bar -->
+          <rect x="20" y="20" width="680" height="32" rx="8" fill="#dbeafe"/>
+          <text x="40" y="42" fill="#1e293b" font-family="Inter" font-size="13">Bloco de Notas — Sem título</text>
+          <circle cx="660" cy="36" r="6" fill="#cbd5e1"/>
+          <circle cx="680" cy="36" r="6" fill="#fca5a5"/>
+          <!-- conteúdo -->
+          <text x="40" y="90" fill="#1e293b" font-family="JetBrains Mono" font-size="14">test_your_might =</text>
+          <text x="40" y="120" fill="#1e293b" font-family="JetBrains Mono" font-size="14">     ←     ←     ←</text>
+          <text x="40" y="145" fill="#94a3b8" font-family="Inter" font-size="11">         (aqui veio 3 espaços do ESP32)</text>
+          <rect x="220" y="106" width="2" height="18" fill="#1e293b"><animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite"/></rect>
+        </svg>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Funcionou no Bloco de Notas, falhou no game?</div>
+        <p>Aí o problema é configuração do game, não do ESP. Isso é uma vitória de diagnóstico enorme — você isolou onde está o bug.</p>
+      </div>
+
+      <h3>Validação visual extra</h3>
+      <p>Abre o <strong>Gerenciador de Dispositivos</strong> do Windows (ou <code class="inline">System Information &gt; USB</code> no macOS). Deve aparecer um <strong>"Teclado HID"</strong> a mais quando você plugar o ESP. Se desplugar, ele some — confirma que o ESP está se anunciando direito.</p>
+    </section>
+
+    <!-- ========== AULA 5.4 ========== -->
+    <section class="lesson" id="aula-54">
+      <h2><span class="num">5.4</span> Proteção contra repetição</h2>
+
+      <p>Imagine: o jogador aperta uma vez, o ESP manda 1 espaço. Perfeito. Mas e se ele <strong>segurar o botão</strong>? Sem proteção, o loop fica lendo "LOW" e... continua mandando o espaço? Depende do código. Vamos garantir que <strong>1 aperto = 1 tecla</strong>.</p>
+
+      <p>Olha o código do Módulo 3 com debounce — ele já resolve isso. O bloco "<code class="inline">if (reading != stableState)</code>" só dispara quando o estado <em>muda</em>. Se você segurar o botão, o estado fica em LOW e não muda — então não dispara de novo.</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>regra de ouro — 1 aperto = 1 tecla</span></div>
+<pre><code>if (millis() - lastChange &gt; debounceMs && reading != stableState) {
+  stableState = reading;
+  if (stableState == LOW) {
+    Keyboard.write(' ');  // só dispara aqui — na BORDA, não no estado contínuo
+  }
+}</code></pre>
+      </div>
+
+      <h3>Variações intencionais</h3>
+
+      <h4 style="color:var(--lima)">Modo "carga" — disparar ao soltar</h4>
+      <p>Algum games usam "aperta e segura pra carregar, solta pra acertar". Pra isso, dispara no <strong>release</strong>:</p>
+      <div class="code-block">
+        <div class="code-head"><span>variação: disparar ao soltar</span></div>
+<pre><code>if (stableState == HIGH) {   // estado mudou pra HIGH = botão acabou de ser solto
+  Keyboard.write(' ');
+}</code></pre>
+      </div>
+
+      <h4 style="color:var(--lima)">Modo "auto-fire" — repetir enquanto segurado</h4>
+      <p>Se o jogo precisa de cliques rápidos, você pode disparar a cada N ms enquanto o botão está pressionado:</p>
+      <div class="code-block">
+        <div class="code-head"><span>variação: auto-fire de 100 ms</span></div>
+<pre><code>static unsigned long ultimoTiro = 0;
+if (stableState == LOW && millis() - ultimoTiro &gt; 100) {
+  Keyboard.write(' ');
+  ultimoTiro = millis();
+}</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Cuidado com auto-fire de evento</div>
+        <p>Game que ganha por número de cliques pode interpretar isso como "trapaça". Pergunte ao desenvolvedor do game qual é a sensação esperada antes de ligar auto-fire.</p>
+      </div>
+
+      <h3>Esqueleto final — o código quase completo do totem</h3>
+      <p>Junta tudo: botão com debounce, fita LED com idle + impacto, e teclado HID. Esse é praticamente o código que vai pro evento (sem os ajustes finos do Módulo 6):</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>bigboom_v1.ino</span></div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+#include "USB.h"
+#include "USBHIDKeyboard.h"
+
+#define BUTTON_PIN 4
+#define LED_PIN    18
+#define NUM_LEDS   30
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+USBHIDKeyboard Keyboard;
+
+bool lastReading = HIGH;
+bool stableState = HIGH;
+unsigned long lastChange = 0;
+const unsigned long debounceMs = 30;
+
+unsigned long ultimaAnim = 0;
+unsigned long impactoAte = 0;
+int passo = 0;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  strip.begin();
+  strip.setBrightness(120);
+  Keyboard.begin();
+  USB.begin();
+}
+
+void loop() {
+  // Botão
+  bool reading = digitalRead(BUTTON_PIN);
+  if (reading != lastReading) { lastChange = millis(); lastReading = reading; }
+  if (millis() - lastChange &gt; debounceMs && reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) onPress();
+  }
+
+  // Animação
+  if (millis() &lt; impactoAte) {
+    desenharImpacto();
+  } else if (millis() - ultimaAnim &gt; 30) {
+    ultimaAnim = millis();
+    desenharIdle();
+  }
+}
+
+void onPress() {
+  Keyboard.write(' ');     // tecla pro PC
+  impactoAte = millis() + 100;   // dispara flash visual
+}
+
+void desenharImpacto() {
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(255, 120, 0));
+  }
+  strip.show();
+}
+
+void desenharIdle() {
+  float onda = (sin(passo * 0.05) + 1.0) / 2.0;
+  int brilho = onda * 60;
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(brilho, brilho / 4, 0));
+  }
+  strip.show();
+  passo++;
+}</code></pre>
+      </div>
+
+      <div class="simulador" data-simulador="hid">
+        <h4>· SIMULADOR — TOTEM COMPLETO ·</h4>
+        <div class="led-strip"></div>
+        <button class="btn-arcade" type="button">APERTA!</button>
+        <div class="keyboard-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 5</h3>
+
+        <div class="quiz-q" data-correct="c" data-explain="Pelo padrão HID, OS reconhece o ESP como teclado — não precisa instalar driver.">
+          <p>1. Pra usar o ESP32-S3 como teclado USB no PC, qual driver você precisa instalar?</p>
+          <div class="quiz-options">
+            <button data-value="a">O driver do Arduino IDE.</button>
+            <button data-value="b">CP210x da Silicon Labs.</button>
+            <button data-value="c">Nenhum — HID é nativo em todos os sistemas operacionais.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="USB Mode 'Hardware CDC and JTAG' é o que habilita o USB nativo do S3 e permite HID.">
+          <p>2. No Arduino IDE, em <strong>Tools → USB Mode</strong>, qual opção liga o modo necessário pra HID?</p>
+          <div class="quiz-options">
+            <button data-value="a">USB-OTG (TinyUSB)</button>
+            <button data-value="b">Hardware CDC and JTAG</button>
+            <button data-value="c">UART</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Validar no Bloco de Notas isola se o problema é o ESP ou o game. Fundamental.">
+          <p>3. Antes de abrir o game, qual é o teste obrigatório?</p>
+          <div class="quiz-options">
+            <button data-value="a">Validar a tecla no Bloco de Notas (ou editor de texto qualquer).</button>
+            <button data-value="b">Compilar 3 vezes pra ter certeza.</button>
+            <button data-value="c">Reiniciar o PC.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="O if só dispara na transição. Como segurar não muda o estado, o ESP não fica repetindo.">
+          <p>4. Por que <code class="inline">if (reading != stableState) { ... if (stableState == LOW) Keyboard.write(' '); }</code> garante 1 aperto = 1 tecla?</p>
+          <div class="quiz-options">
+            <button data-value="a">Porque o ESP32 só lê uma vez por segundo.</button>
+            <button data-value="b">Porque Keyboard.write é assíncrono.</button>
+            <button data-value="c">Porque o disparo só acontece na <em>borda</em> da mudança de estado, não enquanto o estado se mantém.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="5">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 5?</strong> O coração do projeto tá batendo. Bora pro game.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-4.html"><span class="arrow">← Anterior</span><span class="title">4 · Fita LED como saída visual</span></a>
+      <a href="modulo-6.html" class="next"><span class="arrow">Próximo →</span><span class="title">6 · Integração com o game</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 5 · ESP32-S3 como teclado USB</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

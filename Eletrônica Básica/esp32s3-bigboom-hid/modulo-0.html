@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 0 · Materiais, bancada e segurança — Curso ESP32-S3 BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html" class="active">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 0 · 3 aulas · ~30 min</div>
+  <h1>Materiais, bancada e segurança</h1>
+  <p>Antes de programar uma linha, vamos garantir que você tem o que precisa e um lugar seguro pra montar. Esse módulo é a sua lista de compras + manual de sobrevivência da bancada.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-01">0.1 · O que comprar primeiro</a>
+    <a href="#aula-02">0.2 · Organização da bancada</a>
+    <a href="#aula-03">0.3 · Segurança básica</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 0.1 ========== -->
+    <section class="lesson" id="aula-01">
+      <h2><span class="num">0.1</span> O que comprar primeiro</h2>
+
+      <p>O kit do projeto tem três níveis: <strong>mínimo</strong> (pra fazer o protótipo funcionar na sua mesa), <strong>recomendado</strong> (pra ter folga e reservas) e <strong>acabamento</strong> (pra montar dentro do totem de verdade).</p>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Dica de ouro</div>
+        <p>Compre <strong>tudo em duplicidade</strong> nos itens críticos: ESP32-S3, botão arcade e cabo USB-C. Você vai queimar ou perder algum durante o aprendizado, e isso é normal — faz parte.</p>
+      </div>
+
+      <h3 style="margin-top:24px">Kit mínimo — só pra fazer funcionar</h3>
+      <div class="table-wrap">
+        <table class="checklist-table">
+          <thead>
+            <tr><th>Item</th><th>Qtd.</th><th>Função</th><th>O que buscar</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>ESP32-S3 DevKit</strong></td><td>2</td><td>O cérebro. Lê botão, controla LED e fala com o PC.</td><td><code class="inline">ESP32-S3 DevKitC USB-C WROOM N16R8</code></td></tr>
+            <tr><td><strong>Cabo USB-C de dados</strong></td><td>2</td><td>Programa a placa e leva o sinal de teclado pro PC.</td><td>Evite cabo "só de carga" — não funciona pra dados.</td></tr>
+            <tr><td><strong>Botão arcade 30 mm NA</strong></td><td>1–2</td><td>A entrada física do jogador.</td><td><code class="inline">NA</code> = normalmente aberto. Compre reserva.</td></tr>
+            <tr><td><strong>Fita LED WS2812B 5V</strong></td><td>1 m</td><td>Feedback visual. Cada LED é endereçável.</td><td>Comece com <strong>30 LEDs/m</strong>, mais simples.</td></tr>
+            <tr><td><strong>Fonte 5V 3A ou 5A</strong></td><td>1</td><td>Alimenta a fita LED com folga.</td><td>3A pra poucos LEDs, 5A se quiser margem.</td></tr>
+            <tr><td><strong>Resistor 330 Ω</strong></td><td>5</td><td>Protege o fio de dados da fita LED.</td><td>Fica entre GPIO do ESP e DIN da fita.</td></tr>
+            <tr><td><strong>Capacitor 1000 µF 6.3V+</strong></td><td>2</td><td>Estabiliza a alimentação da fita.</td><td>Entre 5V e GND da fita.</td></tr>
+            <tr><td><strong>Protoboard</strong></td><td>1</td><td>Montagem sem solda pra testar.</td><td>Só usado em testes, não em evento.</td></tr>
+            <tr><td><strong>Kit de jumpers</strong></td><td>1</td><td>Fios prontos pra ligar tudo.</td><td>Macho-macho e macho-fêmea.</td></tr>
+            <tr><td><strong>Multímetro digital</strong></td><td>1</td><td>Mede tensão, continuidade, descobre GND.</td><td>Item obrigatório. Sem ele, você trabalha no escuro.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:24px">Recomendado — pra deixar tudo seguro</h3>
+      <div class="table-wrap">
+        <table class="checklist-table">
+          <thead><tr><th>Item</th><th>Por que vale a pena</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Conversor de nível 74AHCT125 ou 74HCT245</strong></td><td>Eleva o sinal de dados da fita LED de 3.3V (ESP) pra 5V (fita). Evita LED piscando errado em cabo longo.</td></tr>
+            <tr><td><strong>Botão arcade reserva + cabo reserva</strong></td><td>Em evento, o que pode quebrar quebra. Botão arcade já vem com terminais soltáveis — tenha 2.</td></tr>
+            <tr><td><strong>Fonte com folga</strong></td><td>30 LEDs no máximo consomem ~1.8A. Margem evita queda de tensão e cor errada.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:24px">Acabamento — só depois que funcionou na protoboard</h3>
+      <div class="table-wrap">
+        <table class="checklist-table">
+          <thead><tr><th>Ferramenta</th><th>Pra que serve</th></tr></thead>
+          <tbody>
+            <tr><td>Ferro de solda com temperatura controlável</td><td>Montagem final confiável. Não compre o de R$ 30 com plugue de tomada — vai te frustrar.</td></tr>
+            <tr><td>Estanho 60/40 com fluxo</td><td>Solda fios e terminais. Mais fácil que estanho sem chumbo pra começar.</td></tr>
+            <tr><td>Malha dessoldadora ou sugador</td><td>Pra desfazer solda errada. Vai acontecer.</td></tr>
+            <tr><td>Termo-retrátil (kit)</td><td>Isola conexões soldadas. Aquece com soprador ou isqueiro com cuidado.</td></tr>
+            <tr><td>Alicate de corte + alicate de bico</td><td>Cortar e preparar fios.</td></tr>
+            <tr><td>Descascador de fios</td><td>Não usar dente. Sério. Compra um.</td></tr>
+            <tr><td>Placa perfurada ou ilhós</td><td>Substitui a protoboard na versão final.</td></tr>
+            <tr><td>Bornes, Wago ou conectores JST</td><td>Conexões removíveis pra manutenção.</td></tr>
+            <tr><td>Caixa plástica ou case impresso em 3D</td><td>Protege a eletrônica dentro do totem.</td></tr>
+            <tr><td>Abraçadeiras e prensa-cabo</td><td>Alívio de tração no USB. Sem isso, alguém puxa o cabo e arranca a placa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Sobre solda</div>
+        <p>No começo, <strong>não precisa soldar</strong>. O curso inteiro começa na protoboard. Mas pra colocar em totem/evento, solda e conectores são obrigatórios — protoboard solta sozinha com vibração.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 0.2 ========== -->
+    <section class="lesson" id="aula-02">
+      <h2><span class="num">0.2</span> Organização da bancada</h2>
+
+      <p>Você não precisa de uma bancada profissional. Uma mesa limpa, boa luz e um lugar fixo pra cada coisa já te economiza horas de "cadê o jumper preto?".</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" aria-label="Layout sugerido de bancada">
+          <!-- Mesa -->
+          <rect x="20" y="20" width="680" height="300" rx="10" fill="#131c2e" stroke="#2a3656"/>
+
+          <!-- Notebook -->
+          <g transform="translate(60,60)">
+            <rect width="180" height="120" rx="6" fill="#1a2540" stroke="#a3e635"/>
+            <rect x="10" y="10" width="160" height="100" rx="3" fill="#0a1120"/>
+            <text x="90" y="68" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="12">Arduino IDE</text>
+            <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">1. Notebook</text>
+          </g>
+
+          <!-- Protoboard -->
+          <g transform="translate(280,60)">
+            <rect width="160" height="100" rx="6" fill="#f8f4e3" stroke="#94a3b8"/>
+            <g fill="#94a3b8" opacity="0.6">
+              <circle cx="20" cy="20" r="1"/><circle cx="30" cy="20" r="1"/><circle cx="40" cy="20" r="1"/><circle cx="50" cy="20" r="1"/>
+              <circle cx="20" cy="30" r="1"/><circle cx="30" cy="30" r="1"/><circle cx="40" cy="30" r="1"/><circle cx="50" cy="30" r="1"/>
+              <circle cx="20" cy="40" r="1"/><circle cx="30" cy="40" r="1"/><circle cx="40" cy="40" r="1"/><circle cx="50" cy="40" r="1"/>
+              <circle cx="20" cy="60" r="1"/><circle cx="30" cy="60" r="1"/><circle cx="40" cy="60" r="1"/><circle cx="50" cy="60" r="1"/>
+              <circle cx="20" cy="70" r="1"/><circle cx="30" cy="70" r="1"/><circle cx="40" cy="70" r="1"/><circle cx="50" cy="70" r="1"/>
+              <circle cx="20" cy="80" r="1"/><circle cx="30" cy="80" r="1"/><circle cx="40" cy="80" r="1"/><circle cx="50" cy="80" r="1"/>
+            </g>
+            <rect x="80" y="35" width="60" height="20" rx="3" fill="#131c2e" stroke="#a3e635"/>
+            <text x="110" y="48" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="8">ESP32-S3</text>
+            <text x="80" y="140" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">2. Área de montagem</text>
+          </g>
+
+          <!-- Caixa de componentes -->
+          <g transform="translate(480,60)">
+            <rect width="180" height="120" rx="6" fill="#1a2540" stroke="#2a3656"/>
+            <line x1="60" y1="0" x2="60" y2="120" stroke="#2a3656"/>
+            <line x1="120" y1="0" x2="120" y2="120" stroke="#2a3656"/>
+            <line x1="0" y1="60" x2="180" y2="60" stroke="#2a3656"/>
+            <text x="30" y="35" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">RES</text>
+            <text x="90" y="35" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="9">JMP</text>
+            <text x="150" y="35" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">CAP</text>
+            <text x="30" y="95" text-anchor="middle" fill="#f472b6" font-family="JetBrains Mono" font-size="9">LED</text>
+            <text x="90" y="95" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono" font-size="9">BTN</text>
+            <text x="150" y="95" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">misc</text>
+            <text x="90" y="160" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">3. Componentes</text>
+          </g>
+
+          <!-- Ferramentas -->
+          <g transform="translate(60,210)">
+            <rect width="280" height="80" rx="6" fill="#1a2540" stroke="#2a3656"/>
+            <g transform="translate(20,30)">
+              <rect width="50" height="24" rx="3" fill="#243152"/>
+              <text x="25" y="16" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9">multím.</text>
+            </g>
+            <g transform="translate(90,30)">
+              <rect width="50" height="24" rx="3" fill="#243152"/>
+              <text x="25" y="16" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="9">alicate</text>
+            </g>
+            <g transform="translate(160,30)">
+              <rect width="50" height="24" rx="3" fill="#243152"/>
+              <text x="25" y="16" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">ferro</text>
+            </g>
+            <text x="140" y="74" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">4. Ferramentas (sempre na mão)</text>
+          </g>
+
+          <!-- Caderno -->
+          <g transform="translate(380,210)">
+            <rect width="280" height="80" rx="6" fill="#1a2540" stroke="#2a3656"/>
+            <g transform="translate(20,15)">
+              <rect width="80" height="50" rx="2" fill="#f8f4e3" stroke="#94a3b8"/>
+              <line x1="10" y1="15" x2="70" y2="15" stroke="#94a3b8" opacity="0.5"/>
+              <line x1="10" y1="25" x2="70" y2="25" stroke="#94a3b8" opacity="0.5"/>
+              <line x1="10" y1="35" x2="50" y2="35" stroke="#94a3b8" opacity="0.5"/>
+            </g>
+            <text x="200" y="40" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Caderno + caneta</text>
+            <text x="200" y="58" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">pra anotar pinos, valores</text>
+            <text x="140" y="74" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11" opacity="0">.</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Layout sugerido: notebook à esquerda (fica perto da placa), montagem no centro, componentes em compartimentos, ferramentas e anotações abaixo.</div>
+      </div>
+
+      <h3>5 regras simples</h3>
+      <ul class="checklist">
+        <li><strong>Luz boa.</strong> Resistores e capacitores têm cores e números minúsculos. Sem luz, você lê errado e queima.</li>
+        <li><strong>Cada coisa num lugar.</strong> Compartimentos separados pra resistor, capacitor, jumper, LED, botão. Não jogue tudo numa caixinha só.</li>
+        <li><strong>Multímetro sempre por perto.</strong> Antes de ligar algo novo, testa.</li>
+        <li><strong>Caderno aberto.</strong> Anote pinos usados, valores medidos, ideias. Você esquece em 24h.</li>
+        <li><strong>Espaço pra cabo USB.</strong> O notebook fica perto da protoboard, mas com folga pro cabo não puxar.</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">📦 Dica de organização</div>
+        <p>Caixa organizadora com divisórias custa pouco e salva sua sanidade. Procure por <code class="inline">caixa porta-componentes eletrônicos</code> — geralmente vem com 18 a 24 compartimentos.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 0.3 ========== -->
+    <section class="lesson" id="aula-03">
+      <h2><span class="num">0.3</span> Segurança básica</h2>
+
+      <p>Esse projeto trabalha com 5V e USB — tensões baixas, então o risco pessoal é mínimo. O risco real é <strong>queimar componente</strong>. E componente queimado custa dinheiro e atrasa o curso.</p>
+
+      <div class="grid-2" style="margin-top:18px">
+        <div class="card" style="border-left:4px solid var(--lima)">
+          <h4 style="color:var(--lima)">✓ FAÇA</h4>
+          <ul class="checklist">
+            <li><strong>Desligue tudo</strong> antes de mexer em qualquer fio. Tire o USB primeiro.</li>
+            <li><strong>Confirme onde é positivo, negativo (GND) e dados</strong> antes de ligar.</li>
+            <li><strong>Meça a fonte com o multímetro</strong> antes de plugar na fita LED.</li>
+            <li><strong>Una os GNDs</strong> sempre que tiver mais de uma fonte (ESP via USB + fita LED via fonte 5V).</li>
+            <li><strong>Trabalhe descalço, não.</strong> Trabalhe seco — sem mão molhada perto de tomada.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left:4px solid var(--perigo)">
+          <h4 style="color:var(--perigo)">✗ NÃO FAÇA</h4>
+          <ul style="color:var(--text-2)">
+            <li><strong>Não ligue 5V em pino GPIO do ESP32.</strong> Ele é 3.3V. Vai queimar a entrada.</li>
+            <li><strong>Não inverta polaridade</strong> de capacitor eletrolítico — ele estoura.</li>
+            <li><strong>Não puxe fios com a placa ligada.</strong> Curto-circuito é instantâneo.</li>
+            <li><strong>Não alimente fita LED grande</strong> só pelo USB do ESP — usa fonte externa.</li>
+            <li><strong>Não pegue ferro de solda quente sem checar.</strong> Ele esquenta sem fazer barulho.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <div class="callout-title">🛑 Sinais de que algo está errado</div>
+        <p style="margin-bottom:6px">Se você sentir <strong>cheiro de queimado</strong>, ver <strong>fumaça</strong>, perceber que um componente está <strong>quente demais pra tocar</strong>, ou ouvir um <strong>"plop"</strong> seco — desligue o USB <em>imediatamente</em> e investigue com calma. Não tente "rodar pra ver se passa".</p>
+      </div>
+
+      <h3 style="margin-top:24px">Equipamento de proteção</h3>
+      <p>Pra esse projeto, basicamente <strong>óculos de proteção quando soldar</strong>. Pode parecer exagero, mas estanho derretido pula. Já um par de óculos baratos resolve.</p>
+
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 0</h3>
+        <p style="color:var(--text-2); margin:0 0 14px">Três perguntas pra fixar antes de seguir.</p>
+
+        <div class="quiz-q" data-correct="b" data-explain="Cabo USB-C de carga não tem os fios de dados — você não consegue programar a placa.">
+          <p>1. Você comprou um cabo USB-C bonito na promoção. O que confirma primeiro?</p>
+          <div class="quiz-options">
+            <button data-value="a">Se a cor combina com a fita LED.</button>
+            <button data-value="b">Se é cabo de <strong>dados</strong>, não só de carga.</button>
+            <button data-value="c">Se o cabo é maior que 1 metro.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="ESP32-S3 trabalha com 3.3V nos pinos GPIO. Mandar 5V direto queima a entrada — não tem volta.">
+          <p>2. Por que você nunca deve ligar 5V direto num pino GPIO do ESP32-S3?</p>
+          <div class="quiz-options">
+            <button data-value="a">Porque 5V não passa pelo conector — ele bloqueia.</button>
+            <button data-value="b">Porque o ESP32 só lê tensões pares.</button>
+            <button data-value="c">Porque os pinos GPIO trabalham em <strong>3.3V</strong> e queimam com 5V.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Multímetro é obrigatório. Sem ele você não sabe se a fonte está bem, se um fio tá rompido, ou onde é o GND.">
+          <p>3. Qual item do kit é descrito como "obrigatório pra não trabalhar no escuro"?</p>
+          <div class="quiz-options">
+            <button data-value="a">Multímetro digital</button>
+            <button data-value="b">Termo-retrátil</button>
+            <button data-value="c">Estanho de solda</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <!-- Checkpoint -->
+      <div class="checkpoint" data-checkpoint-mod="0">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 0?</strong> Marque pra acompanhar seu progresso.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <!-- Nav -->
+    <nav class="module-nav">
+      <a href="index.html">
+        <span class="arrow">← Voltar</span>
+        <span class="title">Página inicial</span>
+      </a>
+      <a href="modulo-1.html" class="next">
+        <span class="arrow">Próximo módulo →</span>
+        <span class="title">1 · Eletrônica do zero absoluto</span>
+      </a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 0 · Materiais, bancada e segurança</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

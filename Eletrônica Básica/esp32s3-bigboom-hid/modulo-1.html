@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 1 · Eletrônica do zero absoluto — Curso ESP32-S3 BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html" class="active">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 1 · 4 aulas · ~45 min</div>
+  <h1>Eletrônica do zero absoluto</h1>
+  <p>Tensão, corrente, GND. Sem fórmulas chatas, com analogia de água. Você sai sabendo o que <em>realmente</em> tá acontecendo dentro do fio.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-11">1.1 · O que é eletricidade</a>
+    <a href="#aula-12">1.2 · 3.3V, 5V e USB</a>
+    <a href="#aula-13">1.3 · Protoboard e jumpers</a>
+    <a href="#aula-14">1.4 · Multímetro na prática</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 1.1 ========== -->
+    <section class="lesson" id="aula-11">
+      <h2><span class="num">1.1</span> O que é eletricidade</h2>
+
+      <p>A melhor analogia pra começar é <strong>água em uma mangueira</strong>. Tudo que você vai aprender daqui em diante encaixa nessa imagem.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Analogia de água: tensão é pressão, corrente é vazão">
+          <defs>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Caixa d'água -->
+          <g transform="translate(40,40)">
+            <rect width="100" height="120" rx="6" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="6" y="20" width="88" height="94" rx="3" fill="url(#waterGrad)"/>
+            <text x="50" y="-8" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Reservatório alto</text>
+            <text x="50" y="180" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="13" font-weight="700">5V</text>
+            <text x="50" y="196" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">= TENSÃO</text>
+            <text x="50" y="212" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">(pressão)</text>
+          </g>
+
+          <!-- Mangueira (fio) -->
+          <path d="M 140 100 L 540 100" stroke="url(#waterGrad)" stroke-width="22" fill="none" stroke-linecap="round"/>
+          <path d="M 140 100 L 540 100" stroke="#0a1120" stroke-width="2" fill="none" stroke-dasharray="6 6"/>
+
+          <!-- Setas de fluxo -->
+          <g fill="#a3e635">
+            <polygon points="200,100 215,92 215,108"/>
+            <polygon points="300,100 315,92 315,108"/>
+            <polygon points="400,100 415,92 415,108"/>
+            <polygon points="500,100 515,92 515,108"/>
+          </g>
+          <text x="340" y="130" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">2A · CORRENTE (vazão)</text>
+
+          <!-- Componente / saída -->
+          <g transform="translate(560,60)">
+            <rect width="140" height="80" rx="8" fill="#131c2e" stroke="#a3e635" stroke-width="2"/>
+            <text x="70" y="36" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">Fita LED</text>
+            <text x="70" y="56" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">(consumidor)</text>
+            <text x="70" y="100" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">o que usa a água</text>
+          </g>
+
+          <!-- GND -->
+          <g transform="translate(380, 220)">
+            <line x1="-20" y1="0" x2="20" y2="0" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="-14" y1="6" x2="14" y2="6" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="-8" y1="12" x2="8" y2="12" stroke="#94a3b8" stroke-width="2"/>
+            <text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11" font-weight="700">GND</text>
+            <text x="0" y="46" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">= o chão. Onde a água volta.</text>
+          </g>
+          <path d="M 630 140 L 630 200 L 400 200 L 400 218" stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+        </svg>
+        <div class="diagram-caption">A altura da caixa d'água é a <strong>tensão</strong> (volts). A vazão é a <strong>corrente</strong> (ampères). E o ralo onde tudo volta é o <strong>GND</strong>.</div>
+      </div>
+
+      <h3>Os 5 conceitos que importam pra esse curso</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Conceito</th><th>Analogia de água</th><th>Unidade</th><th>No projeto</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tensão (Voltagem)</strong></td>
+              <td>Pressão da água — altura da caixa.</td>
+              <td><code class="inline">Volts (V)</code></td>
+              <td>3.3V nos pinos do ESP, 5V na fita LED, 5V no USB.</td>
+            </tr>
+            <tr>
+              <td><strong>Corrente</strong></td>
+              <td>Quantidade de água que passa por segundo.</td>
+              <td><code class="inline">Ampères (A)</code></td>
+              <td>Fita LED consome ~60 mA por LED quando branco total.</td>
+            </tr>
+            <tr>
+              <td><strong>Potência</strong></td>
+              <td>Volume × pressão. Quanta energia "rola" no total.</td>
+              <td><code class="inline">Watts (W) = V × A</code></td>
+              <td>30 LEDs × 0.3W ≈ 9W na fita.</td>
+            </tr>
+            <tr>
+              <td><strong>GND (Terra)</strong></td>
+              <td>O ralo. Pra água formar circuito, precisa voltar.</td>
+              <td>—</td>
+              <td>ESP, botão e fita precisam <em>compartilhar GND</em>. Sem isso, não funciona.</td>
+            </tr>
+            <tr>
+              <td><strong>Curto-circuito</strong></td>
+              <td>Quando a água sai e volta pelo lugar errado, instantaneamente.</td>
+              <td>—</td>
+              <td>Positivo encostando direto no GND = fogo. Literalmente.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">⭐ Regra de ouro</div>
+        <p><strong>Tensão errada queima. Corrente insuficiente faz o sistema falhar.</strong></p>
+        <p>O componente <em>puxa</em> a corrente que precisa. A fonte só precisa ser capaz de <em>fornecer</em>. Se a fita LED precisa de 2A e sua fonte só dá 1A, a fonte vai sobreaquecer ou desligar — a fita não vai "puxar mais que pode".</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 1.2 ========== -->
+    <section class="lesson" id="aula-12">
+      <h2><span class="num">1.2</span> 3.3V, 5V e USB</h2>
+
+      <p>Esses três valores aparecem o tempo todo no projeto. Vale travar agora o que é cada um e onde aparece.</p>
+
+      <div class="grid-3" style="margin-top:18px">
+        <div class="card" style="border-top:4px solid var(--info)">
+          <h4 style="color:var(--info)">3.3V</h4>
+          <p style="color:var(--text-2)"><strong>Tensão lógica do ESP32-S3.</strong> Os pinos GPIO trabalham nesse nível. É o que ele <em>fala</em> com o resto do circuito.</p>
+          <p style="color:var(--text-3); font-size:13px">⚠ Não mande 5V em GPIO. Queima.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--ambar)">
+          <h4 style="color:var(--ambar)">5V</h4>
+          <p style="color:var(--text-2)"><strong>Tensão de alimentação.</strong> Vem do USB, da fonte, e é o que a fita LED bebe. O ESP tem um pino chamado <code class="inline">5V</code> ou <code class="inline">VIN</code> que entrega isso.</p>
+          <p style="color:var(--text-3); font-size:13px">✓ Bom pra fita LED, USB.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--lima)">
+          <h4 style="color:var(--lima)">GND</h4>
+          <p style="color:var(--text-2)"><strong>Referência comum.</strong> Sem GND comum entre todos os componentes, eles não se entendem — é como dois telefones em planetas diferentes.</p>
+          <p style="color:var(--text-3); font-size:13px">★ Une <em>tudo</em> com GND.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:24px">E o USB?</h3>
+      <p>O USB-C que liga seu ESP32-S3 no PC carrega <strong>quatro coisas ao mesmo tempo</strong>:</p>
+      <ul>
+        <li><strong>5V de alimentação</strong> — o ESP liga só com isso.</li>
+        <li><strong>GND</strong> — o retorno.</li>
+        <li><strong>D+ e D−</strong> — os fios de dados. É por aí que vai o sinal HID.</li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Cuidado com cabo "só de carga"</div>
+        <p>Alguns cabos USB-C baratos têm <strong>só os fios de 5V e GND</strong>. Eles carregam celular, mas não fazem o ESP aparecer no Arduino IDE. Se a placa "não é detectada", a primeira suspeita é o cabo. Teste com outro antes de achar que a placa queimou.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 1.3 ========== -->
+    <section class="lesson" id="aula-13">
+      <h2><span class="num">1.3</span> Protoboard e jumpers</h2>
+
+      <p>Protoboard (matriz de contato) é uma plaquinha cheia de furos onde você espeta jumpers e componentes sem soldar. <strong>Mas tem um truque</strong>: por baixo dos furos, alguns já estão conectados entre si. Entender isso muda tudo.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" aria-label="Como a protoboard conecta os furos por dentro">
+          <!-- corpo -->
+          <rect x="20" y="20" width="720" height="340" rx="10" fill="#f3ecd2" stroke="#94a3b8"/>
+
+          <!-- Trilhos de alimentação (horizontais) topo -->
+          <rect x="40" y="40" width="680" height="50" rx="4" fill="#ede5c4"/>
+          <line x1="50" y1="56" x2="710" y2="56" stroke="#ef4444" stroke-width="2"/>
+          <line x1="50" y1="76" x2="710" y2="76" stroke="#1e293b" stroke-width="2"/>
+          <text x="34" y="60" text-anchor="end" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">+</text>
+          <text x="34" y="80" text-anchor="end" fill="#1e293b" font-family="JetBrains Mono" font-size="11" font-weight="700">−</text>
+
+          <!-- Furos do trilho topo -->
+          <g fill="#1e293b" opacity="0.6">
+            <g id="topRow1">
+              <circle cx="60" cy="56" r="2"/><circle cx="80" cy="56" r="2"/><circle cx="100" cy="56" r="2"/><circle cx="120" cy="56" r="2"/><circle cx="140" cy="56" r="2"/>
+              <circle cx="170" cy="56" r="2"/><circle cx="190" cy="56" r="2"/><circle cx="210" cy="56" r="2"/><circle cx="230" cy="56" r="2"/><circle cx="250" cy="56" r="2"/>
+              <circle cx="280" cy="56" r="2"/><circle cx="300" cy="56" r="2"/><circle cx="320" cy="56" r="2"/><circle cx="340" cy="56" r="2"/><circle cx="360" cy="56" r="2"/>
+              <circle cx="390" cy="56" r="2"/><circle cx="410" cy="56" r="2"/><circle cx="430" cy="56" r="2"/><circle cx="450" cy="56" r="2"/><circle cx="470" cy="56" r="2"/>
+              <circle cx="500" cy="56" r="2"/><circle cx="520" cy="56" r="2"/><circle cx="540" cy="56" r="2"/><circle cx="560" cy="56" r="2"/><circle cx="580" cy="56" r="2"/>
+            </g>
+          </g>
+
+          <!-- Centro: vala -->
+          <rect x="40" y="180" width="680" height="14" fill="#cbd5e1"/>
+          <text x="380" y="190" text-anchor="middle" fill="#1e293b" font-family="Inter" font-size="9" opacity="0.6">vala central · separa os dois lados</text>
+
+          <!-- Coluna ilustrativa de 5 furos conectados -->
+          <g transform="translate(160, 110)">
+            <rect x="-10" y="-5" width="20" height="70" rx="3" fill="#a3e635" opacity="0.25" stroke="#a3e635" stroke-dasharray="3 2"/>
+            <circle cx="0" cy="0" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="14" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="28" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="42" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="56" r="3" fill="#1e293b"/>
+            <line x1="0" y1="0" x2="0" y2="56" stroke="#a3e635" stroke-width="1" opacity="0.7"/>
+            <text x="20" y="32" fill="#0a1120" font-family="JetBrains Mono" font-size="11" font-weight="700">conectados!</text>
+            <text x="20" y="46" fill="#0a1120" font-family="Inter" font-size="11">(coluna A–E vira um só nó)</text>
+          </g>
+
+          <!-- Coluna do outro lado -->
+          <g transform="translate(160, 200)">
+            <rect x="-10" y="-5" width="20" height="70" rx="3" fill="#fbbf24" opacity="0.25" stroke="#fbbf24" stroke-dasharray="3 2"/>
+            <circle cx="0" cy="0" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="14" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="28" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="42" r="3" fill="#1e293b"/>
+            <circle cx="0" cy="56" r="3" fill="#1e293b"/>
+            <line x1="0" y1="0" x2="0" y2="56" stroke="#fbbf24" stroke-width="1" opacity="0.7"/>
+            <text x="20" y="32" fill="#0a1120" font-family="JetBrains Mono" font-size="11" font-weight="700">outro nó</text>
+            <text x="20" y="46" fill="#0a1120" font-family="Inter" font-size="11">(F–J, separado por causa da vala)</text>
+          </g>
+
+          <!-- Pontos genéricos -->
+          <g fill="#1e293b" opacity="0.4">
+            <!-- algumas linhas adicionais como pano de fundo -->
+            <g>
+              <circle cx="60" cy="110" r="2"/><circle cx="60" cy="124" r="2"/><circle cx="60" cy="138" r="2"/><circle cx="60" cy="152" r="2"/><circle cx="60" cy="166" r="2"/>
+              <circle cx="80" cy="110" r="2"/><circle cx="80" cy="124" r="2"/><circle cx="80" cy="138" r="2"/><circle cx="80" cy="152" r="2"/><circle cx="80" cy="166" r="2"/>
+              <circle cx="100" cy="110" r="2"/><circle cx="100" cy="124" r="2"/><circle cx="100" cy="138" r="2"/><circle cx="100" cy="152" r="2"/><circle cx="100" cy="166" r="2"/>
+              <circle cx="120" cy="110" r="2"/><circle cx="120" cy="124" r="2"/><circle cx="120" cy="138" r="2"/><circle cx="120" cy="152" r="2"/><circle cx="120" cy="166" r="2"/>
+              <circle cx="140" cy="110" r="2"/><circle cx="140" cy="124" r="2"/><circle cx="140" cy="138" r="2"/><circle cx="140" cy="152" r="2"/><circle cx="140" cy="166" r="2"/>
+              <circle cx="60" cy="200" r="2"/><circle cx="60" cy="214" r="2"/><circle cx="60" cy="228" r="2"/><circle cx="60" cy="242" r="2"/><circle cx="60" cy="256" r="2"/>
+              <circle cx="80" cy="200" r="2"/><circle cx="80" cy="214" r="2"/><circle cx="80" cy="228" r="2"/><circle cx="80" cy="242" r="2"/><circle cx="80" cy="256" r="2"/>
+              <circle cx="100" cy="200" r="2"/><circle cx="100" cy="214" r="2"/><circle cx="100" cy="228" r="2"/><circle cx="100" cy="242" r="2"/><circle cx="100" cy="256" r="2"/>
+              <circle cx="120" cy="200" r="2"/><circle cx="120" cy="214" r="2"/><circle cx="120" cy="228" r="2"/><circle cx="120" cy="242" r="2"/><circle cx="120" cy="256" r="2"/>
+              <circle cx="140" cy="200" r="2"/><circle cx="140" cy="214" r="2"/><circle cx="140" cy="228" r="2"/><circle cx="140" cy="242" r="2"/><circle cx="140" cy="256" r="2"/>
+            </g>
+          </g>
+
+          <!-- Trilho inferior -->
+          <rect x="40" y="290" width="680" height="50" rx="4" fill="#ede5c4"/>
+          <line x1="50" y1="306" x2="710" y2="306" stroke="#ef4444" stroke-width="2"/>
+          <line x1="50" y1="326" x2="710" y2="326" stroke="#1e293b" stroke-width="2"/>
+          <text x="34" y="310" text-anchor="end" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">+</text>
+          <text x="34" y="330" text-anchor="end" fill="#1e293b" font-family="JetBrains Mono" font-size="11" font-weight="700">−</text>
+
+          <text x="380" y="362" text-anchor="middle" fill="#1e293b" font-family="Inter" font-size="11">Trilhos vermelho/preto: <strong>horizontais</strong> · Colunas A–E e F–J: <strong>verticais</strong> · A vala separa os dois lados</text>
+        </svg>
+        <div class="diagram-caption">Os trilhos vermelhos e pretos (em cima e embaixo) são <strong>contínuos no sentido horizontal</strong> — perfeitos pra distribuir 5V e GND. As colunas A–E e F–J no meio são <strong>contínuas verticais</strong>, separadas pela vala central.</div>
+      </div>
+
+      <h3>O jeito certo de pensar</h3>
+      <p>Cada coluna de 5 furos é como um <strong>fio único</strong>. Se você espeta dois jumpers na mesma coluna, eles estão eletricamente ligados — mesmo sem nenhum fio aparente entre eles.</p>
+
+      <div class="callout info">
+        <div class="callout-title">🧠 Truque mental</div>
+        <p>Antes de espetar qualquer componente, pergunte: <em>"esses dois pontos PRECISAM estar conectados?"</em>. Se sim, mesma coluna. Se não, colunas diferentes. Isso evita 90% dos erros de iniciante.</p>
+      </div>
+
+      <h3>Tipos de jumper</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Macho-macho</h4>
+          <p style="color:var(--text-2)">Os dois lados pino. Usados entre furos da protoboard.</p>
+        </div>
+        <div class="card">
+          <h4>Macho-fêmea</h4>
+          <p style="color:var(--text-2)">Um lado pino, outro furo. Liga protoboard a placa que tem pinos saindo (tipo o ESP32).</p>
+        </div>
+        <div class="card">
+          <h4>Fêmea-fêmea</h4>
+          <p style="color:var(--text-2)">Os dois lados furo. Liga placa-em-placa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AULA 1.4 ========== -->
+    <section class="lesson" id="aula-14">
+      <h2><span class="num">1.4</span> Multímetro na prática</h2>
+
+      <p>O multímetro é o seu detetive. Ele responde três perguntas básicas que vão te salvar muitas vezes.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Multímetro digital com seletor">
+          <rect x="220" y="20" width="320" height="280" rx="20" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+
+          <!-- display -->
+          <rect x="250" y="40" width="260" height="70" rx="6" fill="#0a1120"/>
+          <text x="490" y="92" text-anchor="end" fill="#a3e635" font-family="JetBrains Mono" font-size="38" font-weight="700">5.02</text>
+          <text x="498" y="92" text-anchor="end" fill="#a3e635" font-family="JetBrains Mono" font-size="14">V</text>
+
+          <!-- seletor -->
+          <circle cx="380" cy="200" r="70" fill="#0a1120"/>
+          <circle cx="380" cy="200" r="56" fill="#1a2540" stroke="#a3e635"/>
+          <!-- ponteiro -->
+          <line x1="380" y1="200" x2="380" y2="155" stroke="#a3e635" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="380" cy="200" r="6" fill="#a3e635"/>
+
+          <!-- escalas em volta -->
+          <g font-family="JetBrains Mono" font-size="9" fill="#0a1120" font-weight="700">
+            <text x="380" y="143" text-anchor="middle">V⎓</text>
+            <text x="438" y="170" text-anchor="middle">V~</text>
+            <text x="460" y="205" text-anchor="middle">Ω</text>
+            <text x="438" y="245" text-anchor="middle">⟿</text>
+            <text x="380" y="270" text-anchor="middle">A⎓</text>
+            <text x="320" y="245" text-anchor="middle">hFE</text>
+            <text x="300" y="205" text-anchor="middle">mV</text>
+            <text x="320" y="170" text-anchor="middle">OFF</text>
+          </g>
+
+          <!-- Pontas -->
+          <g transform="translate(580,120)">
+            <rect width="14" height="120" rx="3" fill="#ef4444"/>
+            <text x="7" y="-6" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">+</text>
+            <text x="40" y="60" fill="#cbd5e1" font-family="Inter" font-size="11">Ponta</text>
+            <text x="40" y="76" fill="#cbd5e1" font-family="Inter" font-size="11">vermelha</text>
+            <text x="40" y="92" fill="#94a3b8" font-family="Inter" font-size="10">no positivo</text>
+          </g>
+
+          <g transform="translate(630,120)">
+            <rect width="14" height="120" rx="3" fill="#1e293b"/>
+            <text x="7" y="-6" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="700">−</text>
+            <text x="40" y="60" fill="#cbd5e1" font-family="Inter" font-size="11">Ponta</text>
+            <text x="40" y="76" fill="#cbd5e1" font-family="Inter" font-size="11">preta</text>
+            <text x="40" y="92" fill="#94a3b8" font-family="Inter" font-size="10">no GND</text>
+          </g>
+
+          <!-- Esquerda: as 3 perguntas -->
+          <g transform="translate(20,40)">
+            <rect width="180" height="240" rx="10" fill="#131c2e" stroke="#2a3656"/>
+            <text x="90" y="30" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="13" font-weight="700">3 perguntas</text>
+
+            <g transform="translate(14,55)">
+              <text x="0" y="0" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Tem tensão?</text>
+              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Seletor em V⎓</text>
+              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">(corrente contínua)</text>
+            </g>
+
+            <g transform="translate(14,115)">
+              <text x="0" y="0" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Tem continuidade?</text>
+              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Seletor em ⟿ (apita)</text>
+              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">se fio inteiro</text>
+            </g>
+
+            <g transform="translate(14,175)">
+              <text x="0" y="0" fill="#f472b6" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Onde é GND?</text>
+              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Combina 1 e 2 pra</text>
+              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">descobrir.</text>
+            </g>
+          </g>
+        </svg>
+        <div class="diagram-caption">Multímetro digital típico. Foque em três posições: tensão DC (V⎓), continuidade (⟿) e — opcional — resistência (Ω).</div>
+      </div>
+
+      <h3>Roteiro: meça sua fonte 5V antes de plugar na fita</h3>
+      <ol>
+        <li>Coloque o seletor em <code class="inline">V⎓</code> (tensão contínua, geralmente o V com linha reta + pontilhada).</li>
+        <li>Encoste a ponta <strong>vermelha</strong> no fio positivo da fonte.</li>
+        <li>Encoste a ponta <strong>preta</strong> no fio negativo (GND).</li>
+        <li>O display deve marcar algo entre <code class="inline">4.9V</code> e <code class="inline">5.2V</code>. Se marcar <code class="inline">7V</code>, sua fonte está errada — não plugue na fita.</li>
+      </ol>
+
+      <h3>Roteiro: descobrir continuidade</h3>
+      <ol>
+        <li>Seletor em <code class="inline">⟿</code> (símbolo de "som" — alguns têm ícone de diodo).</li>
+        <li>Encoste as duas pontas uma na outra: deve <strong>apitar</strong>. Se não apita, troca a bateria do multímetro.</li>
+        <li>Agora teste um jumper: ponta de cada lado. Apitou = fio bom. Não apitou = fio rompido.</li>
+      </ol>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Truque pra achar o GND</div>
+        <p>Se a placa tem vários pinos chamados GND, qualquer um serve — todos são internamente o mesmo. Use o multímetro em continuidade pra confirmar: encoste em dois pinos GND, tem que apitar.</p>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 1</h3>
+
+        <div class="quiz-q" data-correct="b" data-explain="A altura da caixa d'água representa pressão — que é exatamente o que volts mede.">
+          <p>1. Na analogia da mangueira, o que representa a <strong>tensão</strong>?</p>
+          <div class="quiz-options">
+            <button data-value="a">A largura da mangueira.</button>
+            <button data-value="b">A pressão da água (altura da caixa).</button>
+            <button data-value="c">A cor da água.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="GND é a referência comum — o ralo do circuito. Sem ele, os componentes não fecham loop e nada funciona direito.">
+          <p>2. Por que ESP32, botão e fita LED precisam compartilhar GND?</p>
+          <div class="quiz-options">
+            <button data-value="a">Pra economizar fio.</button>
+            <button data-value="b">Porque GND deixa o LED mais brilhante.</button>
+            <button data-value="c">Pra terem referência comum e o circuito fechar.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Os trilhos vermelho/preto são contínuos no sentido horizontal — feitos justamente pra carregar 5V e GND ao longo da placa.">
+          <p>3. Numa protoboard típica, os trilhos vermelho e preto da borda são contínuos em qual direção?</p>
+          <div class="quiz-options">
+            <button data-value="a">Horizontal (ao longo da placa toda).</button>
+            <button data-value="b">Vertical (em colunas de 5 furos).</button>
+            <button data-value="c">Diagonal, dos cantos pro meio.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="V⎓ (DC) é o que sua fonte e baterias entregam. V~ é tensão alternada (tomada).">
+          <p>4. Pra medir a saída da sua fonte 5V, qual posição do multímetro?</p>
+          <div class="quiz-options">
+            <button data-value="a">V~ (alternada).</button>
+            <button data-value="b">V⎓ (contínua).</button>
+            <button data-value="c">Ω (resistência).</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="1">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 1?</strong> Marque pra acompanhar seu progresso.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-0.html"><span class="arrow">← Anterior</span><span class="title">0 · Materiais, bancada e segurança</span></a>
+      <a href="modulo-2.html" class="next"><span class="arrow">Próximo →</span><span class="title">2 · Primeiro contato com o ESP32-S3</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 1 · Eletrônica do zero absoluto</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

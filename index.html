@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cursos — Dazain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"/>
+  <style>
+    :root {
+      --bg: #0a1120;
+      --bg1: #111a2e;
+      --bg2: #1a2540;
+      --border: #2a3656;
+      --text1: #f1f5f9;
+      --text2: #94a3b8;
+      --lima: #a3e635;
+      --ambar: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text1);
+      font-family: "Inter", system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 48px 24px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header { margin-bottom: 48px; }
+    .logo { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--lima); text-transform: uppercase; margin-bottom: 16px; }
+    h1 { font-size: 36px; font-weight: 800; line-height: 1.15; }
+    h1 span { color: var(--lima); }
+    .sub { color: var(--text2); margin-top: 10px; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 16px; }
+    .card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .2s, transform .15s;
+    }
+    .card:hover { border-color: var(--lima); transform: translateY(-2px); }
+    .card-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ambar); }
+    .card h2 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .card p { font-size: 14px; color: var(--text2); line-height: 1.55; flex: 1; }
+    .card .go { font-size: 13px; font-weight: 700; color: var(--lima); margin-top: 4px; }
+    .soon {
+      background: var(--bg1);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      opacity: .5;
+    }
+    .soon .card-tag { color: var(--text2); }
+    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--text2); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">Dazain · Cursos</div>
+      <h1>Material de <span>aprendizado</span></h1>
+      <p class="sub">Cursos práticos, do zero ao funcionando.</p>
+    </header>
+
+    <h3 style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:16px">Eletrônica</h3>
+    <div class="grid">
+      <a class="card" href="Eletr%C3%B4nica%20B%C3%A1sica/esp32s3-bigboom-hid/">
+        <div class="card-tag">ESP32-S3 · HID · WS2812B</div>
+        <h2>BigBoom — Botão Arcade + Fita LED + Teclado USB</h2>
+        <p>Monte um totem com botão arcade que controla uma fita LED e age como teclado USB no PC. Do zero absoluto ao evento.</p>
+        <div class="go">Acessar curso →</div>
+      </a>
+
+      <div class="soon">
+        <div class="card-tag">Em breve</div>
+        <h2>Próximo curso</h2>
+        <p>Mais conteúdo chegando em breve.</p>
+      </div>
+    </div>
+
+    <footer>Dazain · Material interno de aprendizado</footer>
+  </div>
+</body>
+</html>

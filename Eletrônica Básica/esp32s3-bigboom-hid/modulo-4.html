@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 4 · Fita LED como saída visual — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html" class="active">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 4 · 4 aulas · ~50 min</div>
+  <h1>Fita LED como saída visual</h1>
+  <p>Cada LED da WS2812B tem um endereço e uma cor própria. Vamos ligar a fita do jeito certo, criar o efeito de impacto do botão e a animação de idle que dá vida ao totem.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-41">4.1 · O que é fita endereçável</a>
+    <a href="#aula-42">4.2 · Primeiro efeito</a>
+    <a href="#aula-43">4.3 · Efeito de impacto</a>
+    <a href="#aula-44">4.4 · Modo idle</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 4.1 ========== -->
+    <section class="lesson" id="aula-41">
+      <h2><span class="num">4.1</span> O que é fita LED endereçável</h2>
+
+      <p>Fita LED comum acende toda igual — uma cor, um brilho. Fita <strong>endereçável</strong> tem um chip dentro de cada LED. Você fala "LED 5 fica vermelho, LED 6 fica verde" e cada um obedece individualmente. É como ter 30 lampadinhas controladas por um único fio de dados.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" aria-label="Fita LED WS2812B com 3 fios: 5V, GND, DIN">
+          <!-- Fita -->
+          <rect x="40" y="80" width="640" height="40" rx="6" fill="#0a1120" stroke="#2a3656"/>
+
+          <!-- LEDs com efeito de cor -->
+          <g>
+            <circle cx="80"  cy="100" r="9" fill="#a3e635" filter="blur(0.3px)"/>
+            <circle cx="130" cy="100" r="9" fill="#22d3ee"/>
+            <circle cx="180" cy="100" r="9" fill="#f472b6"/>
+            <circle cx="230" cy="100" r="9" fill="#fbbf24"/>
+            <circle cx="280" cy="100" r="9" fill="#a3e635"/>
+            <circle cx="330" cy="100" r="9" fill="#22d3ee"/>
+            <circle cx="380" cy="100" r="9" fill="#f472b6"/>
+            <circle cx="430" cy="100" r="9" fill="#fbbf24"/>
+            <circle cx="480" cy="100" r="9" fill="#a3e635"/>
+            <circle cx="530" cy="100" r="9" fill="#22d3ee"/>
+            <circle cx="580" cy="100" r="9" fill="#f472b6"/>
+            <circle cx="630" cy="100" r="9" fill="#fbbf24"/>
+          </g>
+
+          <!-- Números -->
+          <g font-family="JetBrains Mono" font-size="9" fill="#94a3b8">
+            <text x="80" y="138" text-anchor="middle">[0]</text>
+            <text x="130" y="138" text-anchor="middle">[1]</text>
+            <text x="180" y="138" text-anchor="middle">[2]</text>
+            <text x="230" y="138" text-anchor="middle">[3]</text>
+            <text x="280" y="138" text-anchor="middle">[4]</text>
+            <text x="330" y="138" text-anchor="middle">[5]</text>
+            <text x="380" y="138" text-anchor="middle">[6]</text>
+            <text x="430" y="138" text-anchor="middle">[7]</text>
+            <text x="480" y="138" text-anchor="middle">[8]</text>
+            <text x="530" y="138" text-anchor="middle">[9]</text>
+            <text x="580" y="138" text-anchor="middle">[10]</text>
+            <text x="630" y="138" text-anchor="middle">[11]</text>
+          </g>
+
+          <!-- Entradas -->
+          <g transform="translate(0,40)">
+            <text x="80"  y="0" fill="#ef4444"   font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">5V</text>
+            <line x1="80" y1="6" x2="80" y2="40" stroke="#ef4444" stroke-width="2"/>
+            <text x="120" y="0" fill="#a3e635"   font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">DIN</text>
+            <line x1="120" y1="6" x2="120" y2="40" stroke="#a3e635" stroke-width="2"/>
+            <text x="160" y="0" fill="#94a3b8"   font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">GND</text>
+            <line x1="160" y1="6" x2="160" y2="40" stroke="#94a3b8" stroke-width="2"/>
+          </g>
+
+          <!-- Seta de direção do dado -->
+          <g transform="translate(120,165)">
+            <line x1="0" y1="0" x2="500" y2="0" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="500,0 488,-5 488,5" fill="#a3e635"/>
+            <text x="250" y="-4" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="11">direção do sinal de dados — sempre IN → OUT</text>
+          </g>
+
+          <!-- Marcador "início" -->
+          <g transform="translate(680,80)">
+            <text x="0" y="20" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">DOUT →</text>
+            <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="9">próximas</text>
+            <text x="0" y="44" fill="#94a3b8" font-family="Inter" font-size="9">fitas</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">A fita tem <strong>três fios</strong>: 5V (alimentação), GND (referência) e <strong>DIN</strong> (Data In). O sinal de dados sempre flui no sentido das setas — se você inverter a fita, nada acende.</div>
+      </div>
+
+      <h3>WS2812B — o nome do chip</h3>
+      <p>WS2812B é o chip dentro de cada LED. Cores e marcas variam, mas o "protocolo" é o mesmo. Outros nomes que aparecem: <code class="inline">NeoPixel</code> (apelido da Adafruit), <code class="inline">SK6812</code> (parecido, com canal branco extra).</p>
+
+      <h3>Consumo — atenção pra fonte!</h3>
+      <p>Cada LED em <strong>branco total e brilho máximo</strong> consome cerca de <code class="inline">60 mA</code>. Multiplique pelo número de LEDs:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>LEDs</th><th>Consumo máximo</th><th>Fonte recomendada</th></tr></thead>
+          <tbody>
+            <tr><td>10 LEDs</td><td>~0.6 A</td><td>5V / 1 A (margem)</td></tr>
+            <tr><td>30 LEDs</td><td>~1.8 A</td><td><strong>5V / 3 A</strong></td></tr>
+            <tr><td>60 LEDs</td><td>~3.6 A</td><td>5V / 5 A</td></tr>
+            <tr><td>100 LEDs</td><td>~6.0 A</td><td>5V / 8 A ou injetar energia em vários pontos</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Não alimente fita pelo USB do ESP32</div>
+        <p>O USB do PC entrega no máximo <code class="inline">500 mA</code> (ou 900 mA em portas USB 3). Sua fita vai pedir muito mais. Use uma <strong>fonte separada</strong> de 5V — só conecte o <strong>GND</strong> da fonte ao GND do ESP pra eles "conversarem".</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 4.2 ========== -->
+    <section class="lesson" id="aula-42">
+      <h2><span class="num">4.2</span> Primeiro efeito — acender tudo</h2>
+
+      <h3>Ligações</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Esquema de ligação ESP32 + Fita LED">
+          <!-- ESP32 -->
+          <g transform="translate(40,80)">
+            <rect width="180" height="120" rx="8" fill="#131c2e" stroke="#a3e635" stroke-width="1.5"/>
+            <text x="90" y="28" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">ESP32-S3</text>
+            <!-- pinos -->
+            <g font-family="JetBrains Mono" font-size="10" fill="#cbd5e1">
+              <rect x="-10" y="50" width="10" height="3" fill="#fbbf24"/>
+              <text x="4" y="53">GPIO 18</text>
+              <rect x="-10" y="85" width="10" height="3" fill="#fbbf24"/>
+              <text x="4" y="88">GND</text>
+            </g>
+          </g>
+
+          <!-- Resistor 330 -->
+          <g transform="translate(260,128)">
+            <path d="M 0 5 L 8 0 L 16 10 L 24 0 L 32 10 L 40 0 L 48 10 L 56 5"
+                  fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <text x="28" y="-4" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">330 Ω</text>
+          </g>
+          <line x1="220" y1="133" x2="260" y2="133" stroke="#a3e635" stroke-width="2"/>
+          <line x1="316" y1="133" x2="380" y2="133" stroke="#a3e635" stroke-width="2"/>
+
+          <!-- Capacitor 1000uF -->
+          <g transform="translate(440,200)">
+            <line x1="-12" y1="-15" x2="-12" y2="15" stroke="#38bdf8" stroke-width="3"/>
+            <path d="M 12 -15 A 30 30 0 0 1 12 15" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <text x="0" y="-22" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">1000 µF</text>
+            <text x="-12" y="-20" fill="#ef4444" font-family="JetBrains Mono" font-size="9">+</text>
+          </g>
+
+          <!-- Fita LED -->
+          <g transform="translate(380,80)">
+            <rect width="320" height="80" rx="6" fill="#0a1120" stroke="#2a3656"/>
+            <circle cx="40" cy="40" r="8" fill="#a3e635"/>
+            <circle cx="80" cy="40" r="8" fill="#fbbf24"/>
+            <circle cx="120" cy="40" r="8" fill="#22d3ee"/>
+            <circle cx="160" cy="40" r="8" fill="#f472b6"/>
+            <circle cx="200" cy="40" r="8" fill="#a3e635"/>
+            <circle cx="240" cy="40" r="8" fill="#fbbf24"/>
+            <circle cx="280" cy="40" r="8" fill="#22d3ee"/>
+
+            <text x="0" y="-8" fill="#ef4444"  font-family="JetBrains Mono" font-size="11" font-weight="700">5V</text>
+            <text x="0" y="32" fill="#a3e635"  font-family="JetBrains Mono" font-size="11" font-weight="700">DIN</text>
+            <text x="0" y="76" fill="#94a3b8"  font-family="JetBrains Mono" font-size="11" font-weight="700">GND</text>
+          </g>
+
+          <!-- Fonte 5V externa -->
+          <g transform="translate(520,240)">
+            <rect width="120" height="50" rx="6" fill="#131c2e" stroke="#ef4444"/>
+            <text x="60" y="30" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="700">FONTE 5V 3A</text>
+            <text x="60" y="68" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">alimenta a fita</text>
+          </g>
+          <line x1="520" y1="270" x2="380" y2="75" stroke="#ef4444" stroke-width="2"/>
+          <line x1="640" y1="270" x2="380" y2="155" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="640" y1="290" x2="40" y2="170" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="280" y="290" fill="#94a3b8" font-family="Inter" font-size="10">GND comum entre fonte, fita e ESP</text>
+        </svg>
+        <div class="diagram-caption">Ligações: GPIO 18 → resistor 330 Ω → DIN da fita. 5V e GND da fita ligam na fonte externa. GND da fonte une com GND do ESP32. Capacitor 1000 µF entre 5V e GND da fita estabiliza a alimentação.</div>
+      </div>
+
+      <h3>Instalando a biblioteca Adafruit NeoPixel</h3>
+      <ol>
+        <li>Arduino IDE → <strong>Library Manager</strong> (ícone de livro na lateral).</li>
+        <li>Buscar: <code class="inline">Adafruit NeoPixel</code>.</li>
+        <li>Instalar a versão mais recente.</li>
+      </ol>
+
+      <h3>Código — todos os LEDs em laranja</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>fita_acende.ino</span></div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define LED_PIN   18
+#define NUM_LEDS  30
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+void setup() {
+  strip.begin();
+  strip.setBrightness(80);  // 0-255. 80 ≈ 30% de brilho
+  // Pinta todos de laranja (R, G, B)
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(255, 80, 0));
+  }
+  strip.show();  // aplica! sem isso, nada muda
+}
+
+void loop() {
+  // não faz nada — fita já está acesa
+}</code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">🎨 O que é "GRB"?</div>
+        <p>WS2812B armazena as cores na ordem <strong>Verde → Vermelho → Azul</strong> (GRB), não a clássica RGB. Mas a função <code class="inline">strip.Color(R, G, B)</code> já cuida disso pra você — passa na ordem natural. O <code class="inline">NEO_GRB</code> só avisa a biblioteca da ordem física do hardware.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">⭐ Esqueceu o <code class="inline">strip.show()</code>?</div>
+        <p>Esse é o erro #1 com NeoPixel. Você muda 100 cores no buffer, mas nada acende — porque <code class="inline">setPixelColor()</code> só prepara. O <code class="inline">show()</code> é quem efetivamente <em>manda</em> os bits pra fita. Pense nele como o "enter" depois de digitar.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 4.3 ========== -->
+    <section class="lesson" id="aula-43">
+      <h2><span class="num">4.3</span> Efeito de impacto</h2>
+
+      <p>Quando o jogador apertar o botão, a gente quer uma resposta visual <strong>imediata e contundente</strong>. A receita básica: flash branco/laranja muito brilhante por uns 80 ms, depois volta pro estado anterior.</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>fita_impacto.ino</span></div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define BUTTON_PIN 4
+#define LED_PIN    18
+#define NUM_LEDS   30
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+bool lastReading = HIGH;
+bool stableState = HIGH;
+unsigned long lastChange = 0;
+const unsigned long debounceMs = 30;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  strip.begin();
+  strip.setBrightness(120);
+  apagar();
+}
+
+void loop() {
+  bool reading = digitalRead(BUTTON_PIN);
+  if (reading != lastReading) {
+    lastChange = millis();
+    lastReading = reading;
+  }
+  if (millis() - lastChange &gt; debounceMs && reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) impacto();
+  }
+}
+
+void apagar() {
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, 0);
+  }
+  strip.show();
+}
+
+void impacto() {
+  // Flash laranja intenso
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(255, 120, 0));
+  }
+  strip.show();
+  delay(80);
+  apagar();
+}</code></pre>
+      </div>
+
+      <h3>Ideias de variação</h3>
+      <ul>
+        <li><strong>Onda do centro pra fora:</strong> acender os LEDs em pares a partir do meio, criando uma "explosão".</li>
+        <li><strong>Cor por intensidade:</strong> branco pra impacto fraco, laranja pra médio, vermelho pra forte (se o game informar a força).</li>
+        <li><strong>Confete:</strong> 30 LEDs em cores aleatórias por 200 ms — perfeito pra "vitória".</li>
+      </ul>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Cuidado com <code class="inline">delay()</code> longo</div>
+        <p>Enquanto o ESP está dentro de <code class="inline">delay(80)</code>, ele <strong>não lê o botão</strong>. Pra esse projeto, 80 ms é aceitável. Mas se você quiser efeitos longos sem perder cliques, vai precisar de uma máquina de estados com <code class="inline">millis()</code> (não trava o loop).</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 4.4 ========== -->
+    <section class="lesson" id="aula-44">
+      <h2><span class="num">4.4</span> Modo idle</h2>
+
+      <p>Quando ninguém tá jogando, a fita não pode ficar apagada — o totem morre visualmente. Idle é uma animação suave que chama a atenção e diz <em>"eu tô vivo, vem jogar"</em>.</p>
+
+      <h3>Animação respirando — sem travar o loop</h3>
+      <p>Em vez de usar <code class="inline">delay()</code> dentro de loops, a gente avança a animação a cada N ms usando <code class="inline">millis()</code>. Isso deixa o botão continuar respondendo:</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>fita_idle_respirando.ino</span></div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define LED_PIN  18
+#define NUM_LEDS 30
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+unsigned long ultimaAtualizacao = 0;
+int passo = 0;
+const int intervaloMs = 30;  // ms entre frames
+
+void setup() {
+  strip.begin();
+  strip.setBrightness(100);
+  strip.show();
+}
+
+void loop() {
+  if (millis() - ultimaAtualizacao &gt; intervaloMs) {
+    ultimaAtualizacao = millis();
+    animarRespirando();
+  }
+  // aqui você ainda pode ler o botão sem ser bloqueado!
+}
+
+void animarRespirando() {
+  // valor entre 0 e 1, ondulando suavemente
+  float onda = (sin(passo * 0.05) + 1.0) / 2.0;  // 0.0 a 1.0
+  int brilho = onda * 80;  // até 80 (não muito forte)
+
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(brilho, brilho / 3, 0));
+  }
+  strip.show();
+  passo++;
+}</code></pre>
+      </div>
+
+      <h3>O esqueleto completo: idle + impacto</h3>
+      <p>Junta tudo: animação idle rolando, e ao detectar o clique do botão, dispara o flash de impacto e volta pro idle.</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>fita_idle_e_impacto.ino</span></div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+
+#define BUTTON_PIN 4
+#define LED_PIN    18
+#define NUM_LEDS   30
+
+Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+// Botão
+bool lastReading = HIGH;
+bool stableState = HIGH;
+unsigned long lastChange = 0;
+const unsigned long debounceMs = 30;
+
+// Idle
+unsigned long ultimaAnim = 0;
+int passo = 0;
+
+// Impacto
+unsigned long impactoAte = 0;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  strip.begin();
+  strip.setBrightness(120);
+}
+
+void loop() {
+  // 1. Lê botão
+  bool reading = digitalRead(BUTTON_PIN);
+  if (reading != lastReading) { lastChange = millis(); lastReading = reading; }
+  if (millis() - lastChange &gt; debounceMs && reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) {
+      // dispara impacto: marca pra acabar daqui 100 ms
+      impactoAte = millis() + 100;
+    }
+  }
+
+  // 2. Anima
+  if (millis() &lt; impactoAte) {
+    desenharImpacto();
+  } else if (millis() - ultimaAnim &gt; 30) {
+    ultimaAnim = millis();
+    desenharIdle();
+  }
+}
+
+void desenharImpacto() {
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(255, 120, 0));
+  }
+  strip.show();
+}
+
+void desenharIdle() {
+  float onda = (sin(passo * 0.05) + 1.0) / 2.0;
+  int brilho = onda * 60;
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.setPixelColor(i, strip.Color(brilho, brilho / 4, 0));
+  }
+  strip.show();
+  passo++;
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Checkpoint visual</div>
+        <p>Nesse ponto você já tem: botão → flash de LED → volta pra animação suave. Falta só uma coisa pro hardware ficar completo: <strong>enviar a tecla pro PC</strong>. É o próximo módulo.</p>
+      </div>
+
+      <div class="simulador" data-simulador="basico">
+        <h4>· SIMULADOR — IDLE + IMPACTO ·</h4>
+        <div class="led-strip"></div>
+        <button class="btn-arcade" type="button">APERTA!</button>
+        <div class="keyboard-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 4</h3>
+
+        <div class="quiz-q" data-correct="c" data-explain="A fita pode pedir 1.8 A ou mais. USB entrega 500 mA. Usa fonte separada, e une só o GND.">
+          <p>1. Você tem 30 LEDs na fita. Pode alimentar tudo pelo USB do ESP?</p>
+          <div class="quiz-options">
+            <button data-value="a">Sim, USB dá 2 A facilmente.</button>
+            <button data-value="b">Sim, desde que use cabo curto.</button>
+            <button data-value="c">Não — usa fonte externa 5V/3A e une só o GND com o ESP.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="setPixelColor só altera o buffer; show() é quem realmente envia os bits pra fita.">
+          <p>2. Você chamou <code class="inline">strip.setPixelColor(...)</code> em todos os LEDs mas nada acende. Por quê?</p>
+          <div class="quiz-options">
+            <button data-value="a">A fita queimou.</button>
+            <button data-value="b">Faltou chamar <code class="inline">strip.show()</code>.</button>
+            <button data-value="c">A biblioteca NeoPixel não suporta ESP32.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="O sinal flui sempre IN→OUT. Inverter a fita = nada acende. Confira a seta.">
+          <p>3. Inverteu a fita LED e nada acende. Provavelmente é porque…</p>
+          <div class="quiz-options">
+            <button data-value="a">A entrada de dados (DIN) tem direção — não pode ser invertida.</button>
+            <button data-value="b">A fita só funciona deitada.</button>
+            <button data-value="c">É preciso reiniciar o ESP3 vezes.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="Com millis(), o loop continua rodando — só executa a animação quando passa o intervalo. O botão fica responsivo.">
+          <p>4. Por que usar <code class="inline">millis()</code> em vez de <code class="inline">delay()</code> nas animações da fita?</p>
+          <div class="quiz-options">
+            <button data-value="a">millis() é mais bonito visualmente.</button>
+            <button data-value="b">delay() trava o loop; durante ele, o botão não é lido.</button>
+            <button data-value="c">millis() consome menos energia.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="4">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 4?</strong> Marque pra acompanhar seu progresso.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-3.html"><span class="arrow">← Anterior</span><span class="title">3 · Botão arcade como entrada</span></a>
+      <a href="modulo-5.html" class="next"><span class="arrow">Próximo →</span><span class="title">5 · ESP32-S3 como teclado USB (HID)</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 4 · Fita LED como saída visual</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

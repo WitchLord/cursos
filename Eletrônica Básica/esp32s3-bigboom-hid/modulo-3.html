@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 3 · Botão arcade como entrada — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html" class="active">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 3 · 4 aulas · ~50 min</div>
+  <h1>Botão arcade como entrada</h1>
+  <p>Botão de arcade tem só dois terminais e funciona como um interruptor. Vamos entender pull-up, fazer leitura limpa com debounce e diferenciar clique de "segurar".</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-31">3.1 · Botão NA e pull-up</a>
+    <a href="#aula-32">3.2 · Detectando clique</a>
+    <a href="#aula-33">3.3 · Debounce</a>
+    <a href="#aula-34">3.4 · Clique, segurar e soltar</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 3.1 ========== -->
+    <section class="lesson" id="aula-31">
+      <h2><span class="num">3.1</span> Botão normalmente aberto e pull-up</h2>
+
+      <p>Botão arcade típico tem <strong>2 terminais elétricos</strong> (os dois grandalhões, soltos). Ele é <em>NA</em> (Normalmente Aberto): em repouso, não passa corrente entre os terminais. Quando apertado, eles encostam por dentro e <em>fecham</em> o circuito.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Botão arcade ligado entre GPIO e GND com pull-up interno">
+          <defs>
+            <radialGradient id="btnArc" cx="40%" cy="30%">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Botão arcade -->
+          <g transform="translate(120,120)">
+            <ellipse cx="0" cy="20" rx="60" ry="14" fill="#1e293b"/>
+            <circle r="55" fill="url(#btnArc)" stroke="#450a0a" stroke-width="3"/>
+            <circle r="45" fill="none" stroke="#fca5a5" stroke-width="1" opacity="0.4"/>
+            <circle cx="-15" cy="-18" r="14" fill="rgba(255,255,255,0.25)"/>
+            <text x="0" y="80" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">Botão arcade</text>
+            <!-- terminais -->
+            <line x1="-25" y1="30" x2="-25" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="25" y1="30" x2="25" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <circle cx="-25" cy="60" r="4" fill="#fbbf24"/>
+            <circle cx="25" cy="60" r="4" fill="#fbbf24"/>
+          </g>
+
+          <!-- Fios -->
+          <path d="M 95 180 L 95 230 L 320 230" stroke="#94a3b8" stroke-width="2" fill="none"/>
+          <path d="M 145 180 L 145 100 L 320 100" stroke="#a3e635" stroke-width="2" fill="none"/>
+
+          <!-- ESP32 -->
+          <g transform="translate(330,60)">
+            <rect width="240" height="160" rx="8" fill="#131c2e" stroke="#a3e635" stroke-width="1.5"/>
+            <text x="120" y="28" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">ESP32-S3</text>
+
+            <!-- pinos -->
+            <g transform="translate(0,40)">
+              <rect x="-10" y="0" width="10" height="3" fill="#fbbf24"/>
+              <text x="6" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">GPIO 4</text>
+              <!-- Resistor pull-up interno -->
+              <g transform="translate(60,-2)">
+                <text x="40" y="-8" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">pull-up interno</text>
+                <path d="M 0 6 L 10 0 L 20 12 L 30 0 L 40 12 L 50 0 L 60 12 L 70 6"
+                      fill="none" stroke="#38bdf8" stroke-width="1.6"/>
+              </g>
+              <text x="140" y="3" fill="#38bdf8" font-family="JetBrains Mono" font-size="11">3.3V</text>
+              <line x1="166" y1="2" x2="190" y2="2" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="186" y1="-3" x2="194" y2="7" stroke="#38bdf8" stroke-width="2"/>
+            </g>
+
+            <g transform="translate(0,140)">
+              <rect x="-10" y="0" width="10" height="3" fill="#fbbf24"/>
+              <text x="6" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">GND</text>
+              <line x1="60" y1="2" x2="120" y2="2" stroke="#94a3b8" stroke-width="2"/>
+              <g transform="translate(120,2)">
+                <line x1="-10" y1="0" x2="10" y2="0" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="-6" y1="4" x2="6" y2="4" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="-3" y1="8" x2="3" y2="8" stroke="#94a3b8" stroke-width="2"/>
+              </g>
+            </g>
+
+            <text x="120" y="100" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">INPUT_PULLUP no código</text>
+            <text x="120" y="114" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">faz o pino "subir sozinho" pra HIGH</text>
+          </g>
+
+          <!-- Estados textuais -->
+          <g transform="translate(600,80)">
+            <text fill="#a3e635" font-family="JetBrains Mono" font-size="12" font-weight="700">Solto</text>
+            <text y="16" fill="#cbd5e1" font-family="Inter" font-size="11">leitura = HIGH</text>
+            <text y="32" fill="#94a3b8" font-family="Inter" font-size="10">(pull-up segura)</text>
+          </g>
+          <g transform="translate(600,160)">
+            <text fill="#fbbf24" font-family="JetBrains Mono" font-size="12" font-weight="700">Apertado</text>
+            <text y="16" fill="#cbd5e1" font-family="Inter" font-size="11">leitura = LOW</text>
+            <text y="32" fill="#94a3b8" font-family="Inter" font-size="10">(GND puxa)</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Truque mental: o pino fica <strong>"flutuando alto"</strong> graças ao pull-up. Quando você aperta o botão, o GND <em>puxa o pino pra baixo</em>. Por isso a leitura é <em>LOW</em> quando apertado — invertido do que o instinto sugere.</div>
+      </div>
+
+      <h3>Por que precisamos do pull-up?</h3>
+      <p>Se o botão estivesse só ligado entre o GPIO e o GND, quando ele estivesse <em>solto</em> o pino ficaria <strong>flutuando</strong> — sem ligação com nada. E pino flutuante lê <em>aleatoriamente</em> HIGH ou LOW, dependendo de ruído. Você teria cliques falsos o tempo todo.</p>
+
+      <p>O <strong>pull-up</strong> é um resistor que mantém o pino "puxado pra cima" (em 3.3V = HIGH) quando o botão está solto. Quando você aperta, o caminho direto pro GND vence o pull-up e o pino vai pra <em>LOW</em>.</p>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Pull-up interno do ESP32</div>
+        <p>Você nem precisa adicionar um resistor físico! O ESP32 tem pull-ups <em>internos</em>. Basta declarar o pino como <code class="inline">INPUT_PULLUP</code> em vez de <code class="inline">INPUT</code> no código. Menos fio na protoboard.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 3.2 ========== -->
+    <section class="lesson" id="aula-32">
+      <h2><span class="num">3.2</span> Detectando o clique</h2>
+
+      <p>Versão mais simples possível: ler o botão num loop e imprimir no serial. Sem polidez — só pra confirmar que a leitura responde.</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>botao_simples.ino</span></div>
+<pre><code>#define BUTTON_PIN 4   // GPIO 4 do ESP32-S3
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println("Pronto. Aperte o botão.");
+}
+
+void loop() {
+  int estado = digitalRead(BUTTON_PIN);
+
+  if (estado == LOW) {
+    Serial.println("APERTADO!");
+  } else {
+    Serial.println("solto");
+  }
+
+  delay(100);  // pra não inundar o serial
+}</code></pre>
+      </div>
+
+      <h3>Esquema na protoboard</h3>
+      <ul class="checklist">
+        <li>Um terminal do botão → <strong>GPIO 4</strong> do ESP32.</li>
+        <li>Outro terminal do botão → <strong>GND</strong> do ESP32.</li>
+        <li>Sem resistor. Sem mais fio. Sem mais nada.</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">🔍 Como saber qual terminal é qual</div>
+        <p>No botão arcade típico, os <strong>dois terminais grandes (geralmente parafusos ou faston)</strong> são os do contato. <strong>Não importa qual lado</strong> vai pro GPIO ou pro GND — é só um interruptor. Se o seu modelo tem <em>quatro</em> terminais, dois são pra LED iluminado interno (ignore por enquanto) e dois são o contato.</p>
+      </div>
+
+      <h3>O teste de bancada</h3>
+      <ol>
+        <li>Faça upload.</li>
+        <li>Abra o monitor serial.</li>
+        <li>O serial deve mostrar <code class="inline">solto</code> várias vezes.</li>
+        <li>Aperte o botão: aparece <code class="inline">APERTADO!</code> várias vezes seguidas.</li>
+        <li>Solte: volta pra <code class="inline">solto</code>.</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Se ficar imprimindo "APERTADO!" sozinho</div>
+        <p>O botão tá em curto, o fio tá ligado errado, ou o GPIO escolhido tá com função especial. Tente outro GPIO (por exemplo, 5 ou 6). Alguns pinos do ESP32-S3 têm <em>strapping</em> ou USB e podem dar conflito.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 3.3 ========== -->
+    <section class="lesson" id="aula-33">
+      <h2><span class="num">3.3</span> Debounce — o problema invisível</h2>
+
+      <p>Aqui está o detalhe que pega 100% dos iniciantes: quando você aperta um botão físico, os contatos metálicos <strong>quicam</strong> por alguns milissegundos antes de assentar. O ESP32 lê tão rápido que enxerga <em>vários cliques</em> num único aperto.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" aria-label="Sinal sem debounce versus com debounce">
+          <!-- Sem debounce -->
+          <text x="20" y="30" fill="#ef4444" font-family="JetBrains Mono" font-size="12" font-weight="700">SEM DEBOUNCE — o que o ESP vê:</text>
+          <line x1="20" y1="80" x2="740" y2="80" stroke="#2a3656"/>
+          <path d="M 20 60 L 120 60 L 120 100 L 140 100 L 140 60 L 160 60 L 160 100 L 175 100 L 175 60 L 190 60 L 190 100 L 400 100 L 400 60 L 740 60"
+                fill="none" stroke="#ef4444" stroke-width="2"/>
+          <text x="60" y="60" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">HIGH</text>
+          <text x="200" y="98" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">LOW</text>
+          <text x="160" y="135" text-anchor="middle" fill="#fbbf24" font-family="Inter" font-size="11">↑ "bouncing" (3-4 cliques falsos)</text>
+
+          <!-- Com debounce -->
+          <text x="20" y="170" fill="#a3e635" font-family="JetBrains Mono" font-size="12" font-weight="700">COM DEBONCE — o que a gente quer:</text>
+          <line x1="20" y1="220" x2="740" y2="220" stroke="#2a3656"/>
+          <path d="M 20 200 L 190 200 L 190 220 L 400 220 L 400 200 L 740 200"
+                fill="none" stroke="#a3e635" stroke-width="2"/>
+          <text x="60" y="200" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">HIGH</text>
+          <text x="280" y="240" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="11">1 transição limpa = 1 clique</text>
+        </svg>
+      </div>
+
+      <h3>A solução: ignorar mudanças muito rápidas</h3>
+      <p>A ideia é: quando o pino muda de estado, espera 20-50 ms estável <strong>antes</strong> de considerar isso um clique de verdade. Se mudou e voltou, era bounce — não conta.</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>botao_com_debounce.ino</span></div>
+<pre><code>#define BUTTON_PIN 4
+const unsigned long debounceMs = 30;
+
+bool lastReading      = HIGH;   // última leitura crua
+bool stableState      = HIGH;   // estado já confirmado
+unsigned long lastChange = 0;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+}
+
+void loop() {
+  bool reading = digitalRead(BUTTON_PIN);
+
+  // Se a leitura crua mudou, reinicia o cronômetro
+  if (reading != lastReading) {
+    lastChange = millis();
+    lastReading = reading;
+  }
+
+  // Se passou o tempo de debounce e o estado realmente mudou
+  if (millis() - lastChange > debounceMs) {
+    if (reading != stableState) {
+      stableState = reading;
+      if (stableState == LOW) {
+        Serial.println("CLIQUE confirmado!");
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">🧠 Lendo o código com calma</div>
+        <p><code class="inline">millis()</code> retorna quantos ms a placa está ligada. <code class="inline">lastChange</code> guarda <em>quando</em> houve uma mudança na leitura crua. Só <strong>aceitamos</strong> a mudança como real quando ela se mantém estável por <code class="inline">debounceMs</code>. É como esperar a poeira baixar antes de tomar decisão.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 3.4 ========== -->
+    <section class="lesson" id="aula-34">
+      <h2><span class="num">3.4</span> Clique, segurar e soltar</h2>
+
+      <p>No game, três eventos diferentes podem importar:</p>
+
+      <div class="flow">
+        <div class="step"><span class="n">EVENTO 1</span><strong>Aperto (press)</strong> — momento exato que o botão fecha. Manda a tecla AGORA.</div>
+        <div class="step"><span class="n">EVENTO 2</span><strong>Segurando (hold)</strong> — botão está pressionado. Útil pra "force" contínua.</div>
+        <div class="step"><span class="n">EVENTO 3</span><strong>Solta (release)</strong> — momento que o botão volta. Útil pra "carregar e soltar".</div>
+      </div>
+
+      <h3>Detectando os três eventos</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>botao_eventos.ino</span></div>
+<pre><code>#define BUTTON_PIN 4
+const unsigned long debounceMs = 30;
+
+bool lastReading = HIGH;
+bool stableState = HIGH;
+unsigned long lastChange = 0;
+unsigned long pressedAt  = 0;
+
+void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Serial.begin(115200);
+}
+
+void loop() {
+  bool reading = digitalRead(BUTTON_PIN);
+
+  if (reading != lastReading) {
+    lastChange = millis();
+    lastReading = reading;
+  }
+
+  if (millis() - lastChange > debounceMs && reading != stableState) {
+    stableState = reading;
+    if (stableState == LOW) {
+      // → EVENTO 1: aperto
+      pressedAt = millis();
+      Serial.println("PRESS");
+    } else {
+      // → EVENTO 3: solta
+      unsigned long duracao = millis() - pressedAt;
+      Serial.printf("RELEASE (segurou %lu ms)\n", duracao);
+    }
+  }
+
+  // EVENTO 2: segurando (a cada 500 ms enquanto pressionado)
+  static unsigned long ultimoHold = 0;
+  if (stableState == LOW && millis() - ultimoHold > 500) {
+    Serial.println("HOLD");
+    ultimoHold = millis();
+  }
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Pra esse projeto, qual interessa?</div>
+        <p>Pro Test Your Might, o evento principal é o <strong>PRESS</strong> (aperto). O game já decide o que fazer — você só manda "a tecla foi pressionada agora". Se mais tarde quiser modos diferentes (carga, combo), os outros eventos já estão na manga.</p>
+      </div>
+
+      <h3>Simulador do botão</h3>
+      <p>Aperta aqui pra sentir o que o ESP vai sentir. O simulador da página inicial mostra também o LED — esse aqui mostra só a leitura do pino:</p>
+
+      <div class="simulador" data-simulador="basico">
+        <h4>· LEITURA DO PINO ·</h4>
+        <div class="led-strip"></div>
+        <button class="btn-arcade" type="button">PRESS</button>
+        <div class="keyboard-output"></div>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 3</h3>
+
+        <div class="quiz-q" data-correct="b" data-explain="Com pull-up, o pino fica em HIGH quando solto. Apertar o botão liga ao GND e força LOW. Invertido do que o instinto sugere.">
+          <p>1. Botão ligado entre GPIO e GND, com <code class="inline">INPUT_PULLUP</code>. Qual a leitura quando o botão está <strong>solto</strong>?</p>
+          <div class="quiz-options">
+            <button data-value="a">LOW</button>
+            <button data-value="b">HIGH</button>
+            <button data-value="c">Flutuante (aleatório)</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="Sem debounce, o quicar mecânico dos contatos é lido como múltiplos cliques. Por isso 1 aperto pode gerar 3 ou mais leituras.">
+          <p>2. Você lê o botão num loop e cada aperto físico gera 3 ou 4 cliques no serial. O que acontece?</p>
+          <div class="quiz-options">
+            <button data-value="a">O ESP32 está com defeito.</button>
+            <button data-value="b">O cabo USB está com ruído.</button>
+            <button data-value="c">Bouncing mecânico — falta debounce.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="O pull-up interno do ESP32 evita o resistor externo. Basta declarar o pino como INPUT_PULLUP.">
+          <p>3. Pra usar um botão entre GPIO e GND, você precisa adicionar um resistor externo?</p>
+          <div class="quiz-options">
+            <button data-value="a">Não — usa o pull-up interno via <code class="inline">INPUT_PULLUP</code>.</button>
+            <button data-value="b">Sim, um resistor de 330 Ω entre GPIO e 5V.</button>
+            <button data-value="c">Sim, um resistor de 1 kΩ entre GND e GPIO.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="A transição HIGH→LOW é o momento que o botão acabou de ser pressionado. É o melhor lugar pra disparar a ação 'tecla apertada'.">
+          <p>4. No game, em que evento você quer enviar a tecla pro PC?</p>
+          <div class="quiz-options">
+            <button data-value="a">Enquanto o botão estiver segurado (a cada loop).</button>
+            <button data-value="b">No instante exato do PRESS (transição HIGH→LOW).</button>
+            <button data-value="c">Quando o botão for solto (RELEASE).</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="3">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 3?</strong> Marque pra acompanhar seu progresso.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-2.html"><span class="arrow">← Anterior</span><span class="title">2 · Primeiro contato com ESP32-S3</span></a>
+      <a href="modulo-4.html" class="next"><span class="arrow">Próximo →</span><span class="title">4 · Fita LED como saída visual</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 3 · Botão arcade como entrada</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

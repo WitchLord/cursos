@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 8 · Checklist de operação — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html" class="active">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 8 · 3 aulas · ~30 min</div>
+  <h1>Checklist de operação e plano B</h1>
+  <p>O totem foi montado. Falta a parte que diferencia um projeto que "funciona em casa" de um que sobrevive ao evento: teste de stress, simulação de uso real e kit de contingência.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-81">8.1 · Teste de bancada</a>
+    <a href="#aula-82">8.2 · Teste de evento</a>
+    <a href="#aula-83">8.3 · Plano B e kit reserva</a>
+    <a href="#riscos">Riscos e como evitar</a>
+    <a href="#proximos">Próximos passos</a>
+    <a href="#quiz">Quiz final</a>
+    <a href="#conclusao">Conclusão</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 8.1 ========== -->
+    <section class="lesson" id="aula-81">
+      <h2><span class="num">8.1</span> Teste de bancada — 100 cliques</h2>
+
+      <p>O teste de bancada é o último crivo antes do totem ir pra rua. A regra é simples: <strong>100 cliques consecutivos, sem perder nem repetir nenhum</strong>.</p>
+
+      <h3>O protocolo</h3>
+      <ol>
+        <li>Plugue o ESP no PC que vai pro evento.</li>
+        <li>Abra o Bloco de Notas. Limpe.</li>
+        <li>Aperta o botão arcade <strong>100 vezes</strong> em ritmo normal de jogo. Conte mentalmente em blocos de 10.</li>
+        <li>Resultado esperado: <code class="inline">100 espaços (ou a tecla que vocês mapearam)</code> no Bloco de Notas.</li>
+        <li><strong>Conta o que apareceu</strong>. Se for diferente de 100, algo está errado — debounce, ou mau contato no botão.</li>
+      </ol>
+
+      <h3>Variações do teste</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Teste</th><th>O que valida</th><th>Resultado esperado</th></tr></thead>
+          <tbody>
+            <tr><td><strong>100 cliques normais</strong></td><td>Debounce e leitura confiável</td><td>100 teclas</td></tr>
+            <tr><td><strong>20 cliques rápidos</strong> (o mais rápido que conseguir)</td><td>Sistema não perde clique sob estresse</td><td>20 teclas</td></tr>
+            <tr><td><strong>Segurar 5 segundos</strong></td><td>Não dispara cliques fantasmas</td><td>1 tecla (ou 0 se você optou por release)</td></tr>
+            <tr><td><strong>10 cliques alternados</strong> com pausas de 3 s</td><td>Sistema acorda mesmo após inatividade</td><td>10 teclas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Se faltarem ou sobrarem cliques</div>
+        <p>Faltando: aumenta o debounce um pouco ou checa o botão (terminais mal soldados). Sobrando: bouncing — diminui o debounce e revisa a lógica do <code class="inline">if (reading != stableState)</code>.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 8.2 ========== -->
+    <section class="lesson" id="aula-82">
+      <h2><span class="num">8.2</span> Teste de evento — simular o caos</h2>
+
+      <p>Em evento, coisa estranha acontece. PC reinicia sozinho. Alguém esbarra no cabo. O game trava. O Wi-Fi do local interfere. Você precisa testar os cenários estranhos <em>antes</em> deles acontecerem com público.</p>
+
+      <h3>Checklist do teste de evento</h3>
+
+      <div class="card" style="margin:18px 0">
+        <h4>🔌 Energia e cabo</h4>
+        <ul class="checklist">
+          <li>Desligue o PC com tudo plugado. Liga de novo. O ESP volta a funcionar sem mexer em nada?</li>
+          <li>Desconecte o USB do ESP e plugue de novo. Funciona em menos de 5 segundos?</li>
+          <li>Desconecte a fonte da fita LED com o ESP rodando. ESP não trava?</li>
+          <li>Reconecte a fonte. Fita volta a animar?</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin:18px 0">
+        <h4>🎮 Game e PC</h4>
+        <ul class="checklist">
+          <li>Game travou (force-quit no Task Manager). Reabriu o game. ESP continua respondendo?</li>
+          <li>PC entrou em sleep. Acordou. ESP volta a mandar tecla?</li>
+          <li>Operador trocou de janela (Alt+Tab). Game perdeu foco. Reentrou. Tudo OK?</li>
+          <li>USB foi pra hub em vez de direto no PC. Funciona igual?</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin:18px 0">
+        <h4>👥 Uso contínuo</h4>
+        <ul class="checklist">
+          <li>Rodou por <strong>1 hora seguida</strong> com cliques periódicos. Caixa não esquentou demais?</li>
+          <li>Fonte 5V não esquentou perigosamente? (Morna OK, queimando = problema.)</li>
+          <li>Fita LED não desincronizou (cores erradas após um tempo)?</li>
+        </ul>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Sugestão: ensaio geral</div>
+        <p>Marque um "dia de ensaio" 1 ou 2 semanas antes do evento. Monta o totem em local diferente, chama amigos pra jogarem, observe. <strong>O que falha no ensaio normalmente é o que falha no evento</strong> — e você ainda tem tempo de consertar.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 8.3 ========== -->
+    <section class="lesson" id="aula-83">
+      <h2><span class="num">8.3</span> Plano B e kit reserva</h2>
+
+      <p>Murphy mora em evento. Algo vai dar errado. A pergunta é: você vai estar pronto pra trocar em 60 segundos, ou o totem fica fora do ar até o dia seguinte?</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Kit reserva do evento">
+          <rect x="40" y="40" width="680" height="220" rx="10" fill="#131c2e" stroke="#a3e635" stroke-width="2"/>
+          <text x="380" y="30" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">KIT DE RESERVA · DENTRO DA MOCHILA DO EVENTO</text>
+
+          <!-- itens -->
+          <g transform="translate(80,80)">
+            <rect width="120" height="80" rx="8" fill="#1a2540" stroke="#fbbf24"/>
+            <text x="60" y="40" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">ESP32-S3</text>
+            <text x="60" y="56" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">já programado</text>
+            <text x="60" y="100" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">troca em 2 min</text>
+          </g>
+
+          <g transform="translate(220,80)">
+            <rect width="120" height="80" rx="8" fill="#1a2540" stroke="#a3e635"/>
+            <text x="60" y="40" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">Cabo USB-C</text>
+            <text x="60" y="56" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">DE DADOS</text>
+            <text x="60" y="100" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">2 reservas</text>
+          </g>
+
+          <g transform="translate(360,80)">
+            <rect width="120" height="80" rx="8" fill="#1a2540" stroke="#ef4444"/>
+            <text x="60" y="40" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">Botão arcade</text>
+            <text x="60" y="56" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">com fios</text>
+            <text x="60" y="100" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">já preparado</text>
+          </g>
+
+          <g transform="translate(500,80)">
+            <rect width="120" height="80" rx="8" fill="#1a2540" stroke="#38bdf8"/>
+            <text x="60" y="40" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">Fonte 5V</text>
+            <text x="60" y="56" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">com plugue OK</text>
+            <text x="60" y="100" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">testada</text>
+          </g>
+
+          <!-- Linha 2 -->
+          <g transform="translate(80,190)">
+            <rect width="120" height="50" rx="8" fill="#1a2540" stroke="#c084fc"/>
+            <text x="60" y="22" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono" font-size="10" font-weight="700">Multímetro</text>
+            <text x="60" y="38" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">+ chave de fenda</text>
+          </g>
+
+          <g transform="translate(220,190)">
+            <rect width="120" height="50" rx="8" fill="#1a2540" stroke="#f472b6"/>
+            <text x="60" y="22" text-anchor="middle" fill="#f472b6" font-family="JetBrains Mono" font-size="10" font-weight="700">Abraçadeiras</text>
+            <text x="60" y="38" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">e fita isolante</text>
+          </g>
+
+          <g transform="translate(360,190)">
+            <rect width="120" height="50" rx="8" fill="#1a2540" stroke="#fbbf24"/>
+            <text x="60" y="22" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="700">Notebook</text>
+            <text x="60" y="38" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">+ Arduino IDE</text>
+          </g>
+
+          <g transform="translate(500,190)">
+            <rect width="120" height="50" rx="8" fill="#1a2540" stroke="#a3e635"/>
+            <text x="60" y="22" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="10" font-weight="700">Manual impresso</text>
+            <text x="60" y="38" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">tecla e pinos</text>
+          </g>
+        </svg>
+      </div>
+
+      <h3>Kit completo de evento</h3>
+      <ul class="checklist">
+        <li><strong>1 ESP32-S3 reserva</strong>, <em>já com o código gravado</em>. Em caso de queima, troca o módulo, não recompila no local.</li>
+        <li><strong>2 cabos USB-C de dados</strong> reserva.</li>
+        <li><strong>1 botão arcade</strong> reserva, já com fios preparados e conectados no JST/borne.</li>
+        <li><strong>1 fonte 5V</strong> reserva (do mesmo modelo da principal).</li>
+        <li><strong>Multímetro</strong> e chave de fenda.</li>
+        <li><strong>Abraçadeiras</strong>, fita isolante e jumpers.</li>
+        <li><strong>Notebook</strong> com Arduino IDE configurado e o código carregado — pra reflashar se precisar.</li>
+        <li><strong>Pen drive</strong> com o código fonte zipado (caso o notebook não esteja online).</li>
+        <li><strong>Manual impresso de 1 página</strong>: tecla esperada, pinos usados, comportamento esperado. Pra outro humano poder ajudar.</li>
+      </ul>
+
+      <h3>Modo de contingência no game</h3>
+      <p>Conversa com o time do game: <strong>se o botão arcade falhar</strong>, o game deve aceitar a tecla também por um teclado comum plugado por trás. Permite o evento continuar enquanto vocês trocam o módulo.</p>
+
+      <div class="callout danger">
+        <div class="callout-title">🛑 Não há vergonha em ter Plano B exposto</div>
+        <p>Operadores de evento experientes sabem: ter um teclado de backup escondido atrás do totem não é "frescura". É profissionalismo. O público nem vê. O que ele vê é o totem funcionando.</p>
+      </div>
+    </section>
+
+    <!-- ========== RISCOS ========== -->
+    <section class="lesson" id="riscos">
+      <h2><span class="num">★</span> Riscos consolidados e como evitar</h2>
+
+      <p>Lista de tudo que pode dar errado nesse projeto, com a mitigação correspondente. Útil pra revisar antes do evento.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Risco</th><th>Causa típica</th><th>Como evitar</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Fita LED com cores erradas ou piscando</td>
+              <td>Sinal de dados degradado (cabo longo, sem capacitor, GND mal feito)</td>
+              <td>Resistor 330 Ω no DIN, capacitor 1000 µF, GND comum entre fonte/ESP/fita</td>
+            </tr>
+            <tr>
+              <td>PC não reconhece como teclado</td>
+              <td>USB Mode errado, cabo só de carga, biblioteca HID antiga</td>
+              <td>Usar USB nativo do S3, cabo de dados, core ESP32 3.x</td>
+            </tr>
+            <tr>
+              <td>Botão envia múltiplos comandos</td>
+              <td>Bouncing mecânico não tratado</td>
+              <td>Debounce de 25-30 ms, lógica de disparo só na transição</td>
+            </tr>
+            <tr>
+              <td>Fio se solta no evento</td>
+              <td>Protoboard, jumper, mau alívio de tração</td>
+              <td>Migrar pra solda + conectores JST + abraçadeira no cabo USB</td>
+            </tr>
+            <tr>
+              <td>Fonte não dá conta da fita LED</td>
+              <td>Sub-dimensionada pra quantidade de LEDs</td>
+              <td>Calcule 60 mA por LED branco. Use fonte com folga (5V/3A pra 30 LEDs)</td>
+            </tr>
+            <tr>
+              <td>Cabo USB arranca o conector</td>
+              <td>Sem alívio de tração</td>
+              <td>Prensa-cabo + abraçadeira interna + curva em S</td>
+            </tr>
+            <tr>
+              <td>Game não recebe a tecla</td>
+              <td>Foco perdido, fullscreen exclusivo, tecla errada</td>
+              <td>Validar no Bloco de Notas antes; alinhar tecla com o time do game</td>
+            </tr>
+            <tr>
+              <td>ESP "esquece" como ser teclado após algum tempo</td>
+              <td>Bug de versão da biblioteca / power management</td>
+              <td>Travar versão do core ESP32 e da Adafruit_NeoPixel; testar 1h direto antes do evento</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== PRÓXIMOS PASSOS ========== -->
+    <section class="lesson" id="proximos">
+      <h2><span class="num">→</span> Próximos passos depois do curso</h2>
+
+      <p>Você terminou. Agora a sequência prática:</p>
+
+      <div class="flow">
+        <div class="step"><span class="n">1</span>Comprar o kit mínimo do Módulo 0.</div>
+        <div class="step"><span class="n">2</span>Validar ESP + USB no Módulo 2.</div>
+        <div class="step"><span class="n">3</span>Botão + debounce no Módulo 3.</div>
+        <div class="step"><span class="n">4</span>Fita LED reagindo ao botão.</div>
+        <div class="step"><span class="n">5</span>Ativar USB HID e testar no PC.</div>
+        <div class="step"><span class="n">6</span>Integrar com o Test Your Might.</div>
+        <div class="step"><span class="n">7</span>Migrar pra montagem soldada.</div>
+        <div class="step"><span class="n">8</span>Caixa final e teste de evento.</div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">📚 Fontes técnicas de referência</div>
+        <p style="margin-bottom:6px"><strong>Espressif — USB Device Stack para ESP32-S3</strong>: confirma suporte oficial a HID via TinyUSB.</p>
+        <p><strong>Arduino-ESP32 — USB API</strong>: base do uso no Arduino IDE com S2/S3.</p>
+        <p style="color:var(--text-3); font-size:13px; margin-top:8px">⚠ Antes da gravação final, trave a versão do core ESP32 e da biblioteca Adafruit_NeoPixel pra evitar surpresas.</p>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 8 (final)</h3>
+
+        <div class="quiz-q" data-correct="b" data-explain="100 cliques = 100 teclas. Diferente disso = problema de debounce ou contato.">
+          <p>1. Você apertou o botão 100 vezes e apareceram 107 caracteres no Bloco de Notas. Diagnóstico provável:</p>
+          <div class="quiz-options">
+            <button data-value="a">A fonte 5V está fraca.</button>
+            <button data-value="b">Bouncing — debounce mal configurado ou botão com contato ruim.</button>
+            <button data-value="c">O Bloco de Notas tem um bug.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="Já programado, gravado, pronto pra plugar. Nada de 'instalar driver' no evento.">
+          <p>2. Qual o estado ideal do ESP32-S3 reserva no kit do evento?</p>
+          <div class="quiz-options">
+            <button data-value="a">Lacrado na caixa original.</button>
+            <button data-value="b">Com o código fonte numa pasta no notebook.</button>
+            <button data-value="c">Já programado com o firmware atual, pronto pra trocar.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Teclado USB plugável atrás do totem permite o show continuar enquanto troca o módulo. Pragmatismo de evento.">
+          <p>3. Por que faz sentido o game aceitar a tecla também por teclado comum, mesmo tendo o totem?</p>
+          <div class="quiz-options">
+            <button data-value="a">Plano B — se o módulo falhar, um teclado escondido mantém o evento rodando.</button>
+            <button data-value="b">Pra economizar energia.</button>
+            <button data-value="c">Pra o operador poder digitar enquanto o jogo roda.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="O ensaio expõe falhas que só aparecem em uso real, e dá tempo de corrigir.">
+          <p>4. Por que vale fazer um ensaio geral 1-2 semanas antes do evento?</p>
+          <div class="quiz-options">
+            <button data-value="a">Pra promover o evento.</button>
+            <button data-value="b">Pra treinar quem vai operar.</button>
+            <button data-value="c">Pra detectar problemas em uso real com tempo de consertar antes do evento de verdade.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="8">
+        <p style="margin:0 0 8px"><strong>Você concluiu o curso!</strong> Marca o último módulo pra fechar 100%.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <!-- ========== CONCLUSÃO ========== -->
+    <section class="lesson" id="conclusao">
+      <h2><span class="num">★</span> Você chegou ao fim</h2>
+
+      <p>Você partiu do "nunca encostei em eletrônica" e chegou em um <strong>módulo de hardware completo, soldado, testado e pronto pra evento</strong>. Esse trajeto vale pra muito mais que o Test Your Might — você acaba de aprender o tripé que serve pra qualquer projeto de hardware: ler entrada, gerar saída visual, falar com o computador.</p>
+
+      <div class="callout tip">
+        <div class="callout-title">🚀 E agora?</div>
+        <p>Variações naturais a partir daqui:</p>
+        <ul style="color:var(--text-2); margin-top:8px">
+          <li>Mais botões no mesmo totem (cada um manda uma tecla diferente).</li>
+          <li>Sensor de força real (célula de carga) em vez de só botão.</li>
+          <li>Display LCD pequeno mostrando pontuação.</li>
+          <li>Comunicação WiFi pra ranking online (ESP32-S3 também tem WiFi).</li>
+          <li>Versão Bluetooth do teclado pra eventos sem cabo.</li>
+        </ul>
+      </div>
+
+      <p style="text-align:center; margin-top:40px">
+        <a href="index.html" class="btn btn-primary">Voltar à página inicial</a>
+      </p>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-7.html"><span class="arrow">← Anterior</span><span class="title">7 · Solda, acabamento e montagem</span></a>
+      <a href="index.html" class="next"><span class="arrow">Curso completo</span><span class="title">Voltar ao início</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 8 · Checklist de operação · Fim do curso</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso ESP32-S3 BigBoom — Botão + LED + Teclado USB</title>
+<meta name="description" content="Curso prático do zero absoluto: ESP32-S3 lendo botão arcade, controlando fita LED e enviando tecla ao PC via USB HID. Projeto totem Test Your Might.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-mark">⚡</span>
+      <span>ESP32-S3 · BigBoom</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ========================= HERO ========================= -->
+<header class="hero container">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-meta">
+        <span class="tag tag-lima">⚡ Hardware prático</span>
+        <span class="tag tag-info">⌨ USB HID</span>
+        <span class="tag tag-ambar">★ Do zero absoluto</span>
+      </div>
+      <h1>Construa um <span class="glow">botão arcade</span> que vira teclado USB</h1>
+      <p class="hero-sub">
+        Curso completo, do zero ao totem funcional. Você vai montar um módulo
+        físico — botão + fita LED + ESP32-S3 — que se conecta a um PC como
+        teclado normal e dispara comandos no game <em>Test Your Might</em> da BigBoom.
+      </p>
+      <div class="btn-row">
+        <a href="modulo-0.html" class="btn btn-primary">Começar pelo Módulo 0 →</a>
+        <a href="#mapa" class="btn btn-ghost">Ver mapa do curso</a>
+      </div>
+    </div>
+
+    <!-- ILUSTRAÇÃO HERO -->
+    <div class="card" style="padding:28px; background: linear-gradient(180deg, #131c2e, #0a1120);">
+      <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama do projeto BigBoom">
+        <defs>
+          <linearGradient id="btnGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+
+        <!-- Fita LED no topo -->
+        <g id="fita-led">
+          <rect x="40" y="30" width="340" height="22" rx="11" fill="#0a1120" stroke="#2a3656"/>
+          <g>
+            <circle cx="64"  cy="41" r="5" fill="#a3e635" filter="url(#glow)"/>
+            <circle cx="92"  cy="41" r="5" fill="#a3e635"/>
+            <circle cx="120" cy="41" r="5" fill="#fbbf24"/>
+            <circle cx="148" cy="41" r="5" fill="#fbbf24" filter="url(#glow)"/>
+            <circle cx="176" cy="41" r="5" fill="#a3e635"/>
+            <circle cx="204" cy="41" r="5" fill="#a3e635"/>
+            <circle cx="232" cy="41" r="5" fill="#fbbf24"/>
+            <circle cx="260" cy="41" r="5" fill="#a3e635"/>
+            <circle cx="288" cy="41" r="5" fill="#a3e635"/>
+            <circle cx="316" cy="41" r="5" fill="#fbbf24"/>
+            <circle cx="344" cy="41" r="5" fill="#a3e635"/>
+          </g>
+          <text x="210" y="78" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">FITA LED WS2812B · feedback visual</text>
+        </g>
+
+        <!-- ESP32-S3 -->
+        <g id="esp32" transform="translate(140,110)">
+          <rect width="140" height="80" rx="8" fill="#131c2e" stroke="#a3e635" stroke-width="1.5"/>
+          <rect x="55" y="-6" width="30" height="12" rx="2" fill="#243152"/>
+          <text x="70" y="3" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="JetBrains Mono">USB-C</text>
+          <text x="70" y="40" text-anchor="middle" fill="#a3e635" font-size="13" font-family="JetBrains Mono" font-weight="700">ESP32-S3</text>
+          <text x="70" y="56" text-anchor="middle" fill="#64748b" font-size="9" font-family="Inter">WROOM</text>
+          <!-- pinos -->
+          <g fill="#fbbf24">
+            <rect x="-4"  y="20" width="8" height="3"/>
+            <rect x="-4"  y="32" width="8" height="3"/>
+            <rect x="-4"  y="44" width="8" height="3"/>
+            <rect x="136" y="20" width="8" height="3"/>
+            <rect x="136" y="32" width="8" height="3"/>
+            <rect x="136" y="44" width="8" height="3"/>
+          </g>
+        </g>
+
+        <!-- Fios -->
+        <path d="M 210 110 L 210 60" stroke="#a3e635" stroke-width="2" fill="none"/>
+        <path d="M 210 60 L 64 41" stroke="#a3e635" stroke-width="1" fill="none" opacity="0.4"/>
+
+        <!-- Botão arcade -->
+        <g id="botao" transform="translate(60, 230)">
+          <circle cx="0" cy="0" r="34" fill="#450a0a"/>
+          <circle cx="0" cy="-3" r="28" fill="url(#btnGrad)"/>
+          <circle cx="-6" cy="-8" r="7" fill="rgba(255,255,255,0.3)"/>
+          <text x="0" y="50" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">Botão arcade</text>
+        </g>
+        <path d="M 95 230 Q 130 220 170 180" stroke="#fbbf24" stroke-width="2" fill="none"/>
+        <path d="M 95 240 Q 140 250 170 200" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+
+        <!-- PC -->
+        <g transform="translate(310, 220)">
+          <rect x="-30" y="-22" width="60" height="40" rx="3" fill="#131c2e" stroke="#38bdf8"/>
+          <rect x="-22" y="-15" width="44" height="26" rx="1" fill="#0a1120"/>
+          <text x="0" y="2" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">PC</text>
+          <text x="0" y="36" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">recebe tecla</text>
+        </g>
+        <path d="M 280 145 Q 305 180 295 205" stroke="#38bdf8" stroke-width="2" fill="none"/>
+        <text x="295" y="170" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">USB-HID</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ========================= PROGRESSO ========================= -->
+<section class="container">
+  <div class="progress-banner">
+    <div>
+      <div class="label">Seu progresso</div>
+      <div class="stat"><span data-progress-pct>0%</span></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-track"><div class="bar-fill" data-progress-fill style="width:0%"></div></div>
+      <div class="label" style="margin-top:8px"><span data-progress-count>0 de 9</span> módulos concluídos</div>
+    </div>
+    <button class="btn-reset" data-reset>Zerar progresso</button>
+  </div>
+</section>
+
+<!-- ========================= O QUE VOCÊ VAI APRENDER ========================= -->
+<section class="container section">
+  <div class="eyebrow">O QUE VOCÊ SAI SABENDO</div>
+  <h2>De peças soltas no kit a totem funcional</h2>
+  <p style="color:var(--text-2); max-width:780px; font-size:16px;">
+    Esse curso parte do princípio que você nunca ligou um fio na vida. Cada conceito de eletrônica é explicado com analogia,
+    cada peça é apresentada antes de ser usada, e cada aula entrega algo que funciona na sua mesa.
+  </p>
+
+  <div class="grid-3" style="margin-top:24px">
+    <div class="card">
+      <h4>⚡ Eletrônica do zero</h4>
+      <p style="color:var(--text-2)">Tensão, corrente, GND, protoboard, multímetro. Sem fórmulas chatas, com analogia de água na mangueira.</p>
+    </div>
+    <div class="card">
+      <h4>🧠 Programação ESP32-S3</h4>
+      <p style="color:var(--text-2)">Arduino IDE, primeiro upload, monitor serial, debounce de botão, controle de fita LED endereçável.</p>
+    </div>
+    <div class="card">
+      <h4>⌨️ Teclado USB nativo</h4>
+      <p style="color:var(--text-2)">Como o ESP32-S3 se faz passar por teclado para o PC e dispara teclas ao apertar o botão — sem driver extra.</p>
+    </div>
+    <div class="card">
+      <h4>🔥 Efeitos de LED</h4>
+      <p style="color:var(--text-2)">Modo idle, flash de impacto, animações de vitória. Resposta visual que dá vida ao totem.</p>
+    </div>
+    <div class="card">
+      <h4>🛠 Solda e montagem</h4>
+      <p style="color:var(--text-2)">Saída da protoboard, solda básica, termo-retrátil, conectores e fixação dentro do totem.</p>
+    </div>
+    <div class="card">
+      <h4>✅ Plano de evento</h4>
+      <p style="color:var(--text-2)">Checklist de bancada, teste de 100 cliques, plano de contingência com reservas. Pra rodar em evento real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= FLUXO DO SISTEMA ========================= -->
+<section class="container section">
+  <div class="eyebrow">COMO FUNCIONA</div>
+  <h2>O caminho do sinal — do dedo do jogador ao game</h2>
+
+  <div class="diagram">
+    <svg viewBox="0 0 920 200" xmlns="http://www.w3.org/2000/svg" aria-label="Fluxo do sinal">
+      <!-- Botão -->
+      <g transform="translate(60,100)">
+        <circle r="40" fill="#450a0a"/>
+        <circle cy="-3" r="32" fill="url(#btn2)"/>
+        <defs><radialGradient id="btn2"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs>
+        <text y="60" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="12">1. Botão</text>
+        <text y="76" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">apertão físico</text>
+      </g>
+      <path d="M 110 100 L 200 100" stroke="#a3e635" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- ESP32 -->
+      <g transform="translate(240,80)">
+        <rect width="120" height="40" rx="6" fill="#131c2e" stroke="#a3e635" stroke-width="1.5"/>
+        <text x="60" y="25" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="12" font-weight="700">ESP32-S3</text>
+        <text x="60" y="60" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="12">2. Lê e processa</text>
+        <text x="60" y="76" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">debounce + LED</text>
+      </g>
+      <path d="M 360 100 L 450 100" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="405" y="92" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">USB HID</text>
+
+      <!-- PC -->
+      <g transform="translate(490,80)">
+        <rect width="120" height="40" rx="6" fill="#131c2e" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="60" y="25" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="700">PC</text>
+        <text x="60" y="60" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="12">3. Recebe tecla</text>
+        <text x="60" y="76" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">como teclado</text>
+      </g>
+      <path d="M 610 100 L 700 100" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="655" y="92" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10">ESPAÇO</text>
+
+      <!-- TV/Game -->
+      <g transform="translate(740,70)">
+        <rect width="140" height="60" rx="4" fill="#131c2e" stroke="#fbbf24" stroke-width="1.5"/>
+        <rect x="8" y="8" width="124" height="44" rx="2" fill="#0a1120"/>
+        <text x="70" y="36" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">TEST YOUR MIGHT</text>
+        <text x="70" y="80" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="12">4. Reage no game</text>
+      </g>
+
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+    </svg>
+    <div class="diagram-caption">Quatro etapas. O PC nunca sabe que do outro lado existe um ESP32 — pra ele é só mais um teclado.</div>
+  </div>
+</section>
+
+<!-- ========================= MAPA DO CURSO ========================= -->
+<section class="container section" id="mapa">
+  <div class="eyebrow">MAPA DO CURSO</div>
+  <h2>9 módulos, cada um com um entregável que funciona</h2>
+  <p style="color:var(--text-2)">Clique em qualquer módulo para começar. Seu progresso fica salvo localmente neste navegador.</p>
+
+  <div class="module-grid" style="margin-top:24px">
+
+    <a class="card card-hover module-card" data-mod="0" href="modulo-0.html">
+      <div class="num">0</div>
+      <div class="checkmark">✓</div>
+      <h3>Materiais, bancada e segurança</h3>
+      <p>O que comprar, como organizar a mesa e o que não fazer.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="1" href="modulo-1.html">
+      <div class="num">1</div>
+      <div class="checkmark">✓</div>
+      <h3>Eletrônica do zero absoluto</h3>
+      <p>Volts, ampères, GND, protoboard, multímetro — sem mistério.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="2" href="modulo-2.html">
+      <div class="num">2</div>
+      <div class="checkmark">✓</div>
+      <h3>Primeiro contato com o ESP32-S3</h3>
+      <p>Arduino IDE, primeiro upload, monitor serial.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="3" href="modulo-3.html">
+      <div class="num">3</div>
+      <div class="checkmark">✓</div>
+      <h3>Botão arcade como entrada</h3>
+      <p>Pull-up interno, leitura e debounce confiável.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="4" href="modulo-4.html">
+      <div class="num">4</div>
+      <div class="checkmark">✓</div>
+      <h3>Fita LED como saída visual</h3>
+      <p>WS2812B, efeito de impacto, animação de idle.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="5" href="modulo-5.html">
+      <div class="num">5</div>
+      <div class="checkmark">✓</div>
+      <h3>ESP32-S3 como teclado USB</h3>
+      <p>USB HID, enviar tecla, validar no Bloco de Notas.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="6" href="modulo-6.html">
+      <div class="num">6</div>
+      <div class="checkmark">✓</div>
+      <h3>Integração com o game</h3>
+      <p>Mapeamento de tecla, teste real, ajuste de sensação.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="7" href="modulo-7.html">
+      <div class="num">7</div>
+      <div class="checkmark">✓</div>
+      <h3>Solda, acabamento e montagem</h3>
+      <p>Saindo da protoboard, soldar, organizar no totem.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+    <a class="card card-hover module-card" data-mod="8" href="modulo-8.html">
+      <div class="num">8</div>
+      <div class="checkmark">✓</div>
+      <h3>Checklist de operação</h3>
+      <p>Teste de 100 cliques, plano B, kit reserva pro evento.</p>
+      <div class="progress"><div class="bar"></div></div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ========================= TENTE AGORA ========================= -->
+<section class="container section">
+  <div class="eyebrow">EXPERIMENTE</div>
+  <h2>O totem em miniatura — clica no botão</h2>
+  <p style="color:var(--text-2)">É exatamente isso que você vai construir: aperta o botão, a fita pisca, o PC "recebe" a tecla. Sem fios, só uma simulação do que você vai montar de verdade.</p>
+
+  <div class="simulador" data-simulador="hid">
+    <h4>· SIMULADOR INTERATIVO ·</h4>
+    <div class="led-strip"></div>
+    <button class="btn-arcade" type="button">APERTA!</button>
+    <div class="keyboard-output"></div>
+  </div>
+</section>
+
+<!-- ========================= PARA QUEM É ========================= -->
+<section class="container section">
+  <div class="grid-2">
+    <div class="card">
+      <h4 style="color:var(--lima)">★ Pra quem é esse curso</h4>
+      <ul style="color:var(--text-2)">
+        <li>Quem nunca encostou em ESP32, Arduino ou eletrônica</li>
+        <li>Quem precisa montar hardware para um evento ou produto</li>
+        <li>Quem quer aprender USB HID na prática, sem teoria infinita</li>
+        <li>Equipe da BigBoom montando o totem do Test Your Might</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: rgba(248, 113, 113, 0.4)">
+      <h4 style="color:var(--perigo)">⚠ O que esse curso não cobre</h4>
+      <ul style="color:var(--text-2)">
+        <li>Programação do game em si — o game já existe</li>
+        <li>Projeto mecânico do totem (caixa, marcenaria)</li>
+        <li>Bluetooth, WiFi ou comunicação por rede</li>
+        <li>Sensores avançados (acelerômetro, peso, força real)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= CTA ========================= -->
+<section class="container section" style="text-align:center">
+  <h2 style="font-size: 36px">Pronto pra começar?</h2>
+  <p style="color:var(--text-2); max-width:540px; margin: 0 auto 24px">
+    Reserve uns 20 minutos pro primeiro módulo. Não precisa ter as peças ainda — você sai dele com a lista de compras na mão.
+  </p>
+  <a href="modulo-0.html" class="btn btn-primary" style="font-size:16px; padding:14px 28px">Começar Módulo 0 →</a>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="brand">
+      <span class="brand-mark">⚡</span>
+      <span>Curso ESP32-S3 BigBoom</span>
+    </div>
+    <div>Material didático para o projeto Test Your Might · 2026</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

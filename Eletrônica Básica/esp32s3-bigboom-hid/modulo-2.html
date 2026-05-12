@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 2 · Primeiro contato com ESP32-S3 — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html" class="active">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 2 · 3 aulas · ~40 min</div>
+  <h1>Primeiro contato com o ESP32-S3</h1>
+  <p>Vamos instalar o Arduino IDE, conhecer a placa por dentro, fazer o primeiro upload e usar o monitor serial pra ver o que ela tá pensando.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-21">2.1 · Instalando Arduino IDE</a>
+    <a href="#aula-22">2.2 · Primeiro upload</a>
+    <a href="#aula-23">2.3 · Monitor serial</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 2.1 ========== -->
+    <section class="lesson" id="aula-21">
+      <h2><span class="num">2.1</span> Instalando o Arduino IDE</h2>
+
+      <p>Arduino IDE é o programa onde a gente escreve código em C/C++ e manda pra placa via USB. O ESP32-S3 não vem suportado de fábrica — precisamos adicionar uma "extensão" pra IDE entender essa placa.</p>
+
+      <h3>Passo 1 · Baixar e instalar</h3>
+      <ol>
+        <li>Vá em <code class="inline">arduino.cc/en/software</code></li>
+        <li>Baixe a versão <strong>2.x</strong> pro seu sistema (Windows / macOS / Linux)</li>
+        <li>Instale com as opções padrão.</li>
+      </ol>
+
+      <h3>Passo 2 · Adicionar suporte ao ESP32</h3>
+      <p>Aqui está o pulo do gato. Sem isso, sua placa não aparece nas opções.</p>
+
+      <ol>
+        <li>Abra o Arduino IDE.</li>
+        <li>Vá em <strong>File → Preferences</strong> (Windows) ou <strong>Arduino IDE → Settings</strong> (macOS).</li>
+        <li>No campo <strong>Additional Boards Manager URLs</strong>, cole:</li>
+      </ol>
+
+      <div class="code-block">
+        <div class="code-head"><span>URL · Gerenciador de placas</span></div>
+        <pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre>
+      </div>
+
+      <ol start="4">
+        <li>OK pra salvar.</li>
+        <li>Vá em <strong>Tools → Board → Boards Manager...</strong> (ou ícone de placa na lateral).</li>
+        <li>Busque por <code class="inline">esp32</code>.</li>
+        <li>Instale <strong>"esp32" by Espressif Systems</strong> — versão <code class="inline">3.0</code> ou superior.</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Por que versão 3.0 ou superior?</div>
+        <p>O suporte a <strong>USB HID nativo</strong> do ESP32-S3 (que vamos usar no Módulo 5) só funciona direito a partir do core 3.x. Em versões 2.x, você teria que usar bibliotecas extras e é mais chato.</p>
+      </div>
+
+      <h3>Passo 3 · Driver USB (Windows)</h3>
+      <p>O ESP32-S3 com USB nativo geralmente é reconhecido sem driver. Mas se ao plugar a placa não aparece no <strong>Gerenciador de Dispositivos</strong>, instale o driver <code class="inline">CP210x</code> da Silicon Labs (ou <code class="inline">CH340</code> dependendo do clone). É comum.</p>
+    </section>
+
+    <!-- ========== AULA 2.2 ========== -->
+    <section class="lesson" id="aula-22">
+      <h2><span class="num">2.2</span> Primeiro upload</h2>
+
+      <p>Vamos enviar o programa mais clássico do mundo Arduino: o <strong>Blink</strong>. Ele faz o LED da placa piscar. Se isso funcionar, a comunicação está saudável e podemos seguir.</p>
+
+      <h3>Conhecendo a placa</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="ESP32-S3 DevKit com componentes principais">
+          <!-- PCB -->
+          <rect x="60" y="80" width="640" height="160" rx="6" fill="#1a472a" stroke="#2a3656"/>
+          <rect x="62" y="82" width="636" height="156" rx="5" fill="none" stroke="#a3e635" stroke-opacity="0.3"/>
+
+          <!-- USB-C -->
+          <g transform="translate(40,140)">
+            <rect width="40" height="36" rx="4" fill="#243152" stroke="#94a3b8"/>
+            <rect x="6" y="6" width="28" height="24" rx="2" fill="#0a1120"/>
+            <text x="20" y="60" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">USB-C</text>
+            <text x="20" y="75" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">programa + alimenta</text>
+          </g>
+
+          <!-- Módulo WROOM (metalico) -->
+          <g transform="translate(280,110)">
+            <rect width="200" height="100" rx="4" fill="#cbd5e1"/>
+            <rect x="4" y="4" width="192" height="92" rx="2" fill="none" stroke="#94a3b8"/>
+            <text x="100" y="40" text-anchor="middle" fill="#1e293b" font-family="JetBrains Mono" font-size="14" font-weight="700">ESP32-S3</text>
+            <text x="100" y="58" text-anchor="middle" fill="#475569" font-family="JetBrains Mono" font-size="11">WROOM-1</text>
+            <text x="100" y="76" text-anchor="middle" fill="#475569" font-family="JetBrains Mono" font-size="9">N16R8</text>
+            <!-- antena -->
+            <g transform="translate(180,30)">
+              <rect width="14" height="6" fill="#fbbf24"/>
+              <rect y="8" width="14" height="6" fill="#fbbf24"/>
+              <rect y="16" width="14" height="6" fill="#fbbf24"/>
+              <rect y="24" width="14" height="6" fill="#fbbf24"/>
+              <rect y="32" width="14" height="6" fill="#fbbf24"/>
+            </g>
+          </g>
+          <text x="380" y="240" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="11">o "cérebro" (módulo metálico)</text>
+
+          <!-- Botões BOOT e RESET -->
+          <g transform="translate(150,160)">
+            <rect width="40" height="24" rx="4" fill="#1e293b" stroke="#94a3b8"/>
+            <circle cx="20" cy="12" r="6" fill="#cbd5e1"/>
+            <text x="20" y="42" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="700">BOOT</text>
+          </g>
+          <g transform="translate(200,160)">
+            <rect width="40" height="24" rx="4" fill="#1e293b" stroke="#94a3b8"/>
+            <circle cx="20" cy="12" r="6" fill="#cbd5e1"/>
+            <text x="20" y="42" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="700">RESET</text>
+          </g>
+
+          <!-- LED RGB -->
+          <g transform="translate(520,140)">
+            <circle r="8" fill="#a3e635" opacity="0.6"/>
+            <circle r="4" fill="#a3e635"/>
+            <text x="0" y="32" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="10" font-weight="700">LED RGB</text>
+            <text x="0" y="46" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">GPIO 48</text>
+          </g>
+
+          <!-- Pinos lado esquerdo -->
+          <g transform="translate(80,90)" fill="#fbbf24">
+            <g><rect width="10" height="3"/><text x="14" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">3V3</text></g>
+            <g transform="translate(0,12)"><rect width="10" height="3"/><text x="14" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GND</text></g>
+            <g transform="translate(0,24)"><rect width="10" height="3"/><text x="14" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">5V</text></g>
+            <g transform="translate(0,36)"><rect width="10" height="3"/><text x="14" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GPIO 4</text></g>
+            <g transform="translate(0,48)"><rect width="10" height="3"/><text x="14" y="3" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GPIO 18</text></g>
+          </g>
+
+          <!-- Pinos lado direito -->
+          <g transform="translate(670,90)" fill="#fbbf24">
+            <g><rect width="10" height="3"/><text x="-2" y="3" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GND</text></g>
+            <g transform="translate(0,12)"><rect width="10" height="3"/><text x="-2" y="3" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GPIO 1</text></g>
+            <g transform="translate(0,24)"><rect width="10" height="3"/><text x="-2" y="3" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GPIO 2</text></g>
+            <g transform="translate(0,36)"><rect width="10" height="3"/><text x="-2" y="3" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">GPIO 3</text></g>
+          </g>
+
+          <!-- Legenda -->
+          <g transform="translate(60, 280)">
+            <text fill="#cbd5e1" font-family="Inter" font-size="11">
+              <tspan font-weight="700" fill="#a3e635">BOOT:</tspan> segurar pra entrar em modo programação ·
+              <tspan font-weight="700" fill="#fbbf24">RESET:</tspan> reinicia a placa ·
+              <tspan font-weight="700" fill="#38bdf8">LED RGB:</tspan> indicador de status no GPIO 48
+            </text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Visão simplificada do ESP32-S3 DevKit. Os números exatos de pinos variam por fabricante — sempre confira a serigrafia da sua placa.</div>
+      </div>
+
+      <h3>O código Blink — versão ESP32-S3</h3>
+      <p>A maioria dos ESP32-S3 DevKit tem um <strong>LED RGB endereçável</strong> (não um LED simples). Vamos usar o LED interno simulado pelo onboard:</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>blink_esp32s3.ino</span></div>
+<pre><code>// Pisca o LED interno do ESP32-S3
+// Em placas com LED simples, é só ligar/desligar.
+
+#define LED_PIN 48  // verifique a serigrafia da sua placa
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  Serial.println("LED ligado");
+  delay(500);
+
+  digitalWrite(LED_PIN, LOW);
+  Serial.println("LED apagado");
+  delay(500);
+}</code></pre>
+      </div>
+
+      <h3>Como mandar pra placa</h3>
+      <ol>
+        <li><strong>Plugue o ESP32-S3</strong> no PC com cabo USB-C de dados.</li>
+        <li>No Arduino IDE: <strong>Tools → Board → esp32 → ESP32S3 Dev Module</strong>.</li>
+        <li><strong>Tools → Port</strong> → escolha a porta que apareceu (no Windows é tipo <code class="inline">COM4</code>, no macOS é <code class="inline">/dev/cu.usbmodem...</code>).</li>
+        <li>Em <strong>Tools → USB CDC On Boot</strong>: <code class="inline">Enabled</code> (deixa o monitor serial funcionar pelo mesmo USB).</li>
+        <li>Clique no botão <strong>Upload</strong> (a seta →) e aguarde.</li>
+      </ol>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Se travar no "Connecting......"</div>
+        <p>Segure o botão <strong>BOOT</strong> da placa, clique em <strong>RESET</strong> uma vez (sem soltar o BOOT), espere 1 segundo e solte o BOOT. Isso força modo de programação. Depois do primeiro upload bem-sucedido, geralmente nem precisa mais desse "rito".</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">🟢 Deu certo?</div>
+        <p>O LED da placa começa a piscar a cada 500 ms e no monitor serial aparece <code class="inline">LED ligado / LED apagado</code> alternando. Esse é o seu primeiro "olá mundo" no ESP32.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 2.3 ========== -->
+    <section class="lesson" id="aula-23">
+      <h2><span class="num">2.3</span> Monitor serial</h2>
+
+      <p>O <strong>monitor serial</strong> é uma janela onde você lê (e manda) texto pra placa em tempo real, pelo cabo USB. É o seu canal de debug. Se o ESP "tá pensando" alguma coisa, você descobre por aqui.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" aria-label="Monitor serial">
+          <rect x="20" y="20" width="680" height="180" rx="10" fill="#0a1120" stroke="#2a3656"/>
+          <!-- header -->
+          <rect x="20" y="20" width="680" height="32" rx="10" fill="#131c2e"/>
+          <rect x="20" y="40" width="680" height="14" fill="#131c2e"/>
+          <circle cx="44" cy="36" r="6" fill="#ef4444"/>
+          <circle cx="64" cy="36" r="6" fill="#fbbf24"/>
+          <circle cx="84" cy="36" r="6" fill="#a3e635"/>
+          <text x="380" y="40" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">Serial Monitor · 115200 baud · COM4</text>
+          <!-- conteúdo -->
+          <g font-family="JetBrains Mono" font-size="13">
+            <text x="40" y="80"  fill="#a3e635">[ 12:04:18 ]</text><text x="170" y="80" fill="#cbd5e1">Setup completo. ESP32-S3 ativo.</text>
+            <text x="40" y="102" fill="#a3e635">[ 12:04:19 ]</text><text x="170" y="102" fill="#cbd5e1">LED ligado</text>
+            <text x="40" y="124" fill="#a3e635">[ 12:04:19 ]</text><text x="170" y="124" fill="#cbd5e1">LED apagado</text>
+            <text x="40" y="146" fill="#a3e635">[ 12:04:20 ]</text><text x="170" y="146" fill="#cbd5e1">LED ligado</text>
+            <text x="40" y="168" fill="#fbbf24">&gt; </text>
+            <rect x="58" y="158" width="2" height="14" fill="#fbbf24"><animate attributeName="opacity" values="1;0;1" dur="0.8s" repeatCount="indefinite"/></rect>
+          </g>
+        </svg>
+      </div>
+
+      <h3>Como abrir</h3>
+      <ol>
+        <li>Com a placa plugada e código rodando, clique no ícone de <strong>lupa</strong> no canto superior direito do Arduino IDE.</li>
+        <li>Ou: <strong>Tools → Serial Monitor</strong>.</li>
+        <li>No canto inferior, ajuste a velocidade pra <code class="inline">115200 baud</code> (mesmo valor que você usa em <code class="inline">Serial.begin(115200)</code>).</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Velocidade casa</div>
+        <p>Se o <code class="inline">Serial.begin()</code> está em 115200 e o monitor está em 9600, você vai ver <strong>símbolos malucos</strong> (algo tipo <code class="inline">⌐█▒▓</code>). É só ajustar pra mesma velocidade.</p>
+      </div>
+
+      <h3>Os comandos que você vai usar 1000 vezes</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Função</th><th>O que faz</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">Serial.begin(115200)</code></td><td>Liga o serial. Vai no <code class="inline">setup()</code>.</td><td>Uma vez só.</td></tr>
+            <tr><td><code class="inline">Serial.println(...)</code></td><td>Imprime + pula linha.</td><td><code class="inline">Serial.println("oi");</code></td></tr>
+            <tr><td><code class="inline">Serial.print(...)</code></td><td>Imprime sem pular linha.</td><td><code class="inline">Serial.print(temp);</code></td></tr>
+            <tr><td><code class="inline">Serial.printf(...)</code></td><td>Imprime formatado (estilo C).</td><td><code class="inline">Serial.printf("Pin %d: %d\n", 4, val);</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Mini exercício</h3>
+      <p>Modifique seu Blink pra também imprimir um contador. A cada piscada, conta +1:</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>blink_com_contador.ino</span></div>
+<pre><code>#define LED_PIN 48
+
+int contador = 0;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("Setup completo!");
+}
+
+void loop() {
+  contador++;
+  Serial.printf("Piscada nº %d\n", contador);
+
+  digitalWrite(LED_PIN, HIGH);
+  delay(300);
+  digitalWrite(LED_PIN, LOW);
+  delay(300);
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Por que isso importa pro projeto</div>
+        <p>No módulo do botão, você vai usar <code class="inline">Serial.println("Apertou!")</code> pra confirmar que o botão está sendo lido <em>antes</em> de mexer com USB HID. Resolver um problema de cada vez é a regra.</p>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 2</h3>
+
+        <div class="quiz-q" data-correct="b" data-explain="Esse URL ensina o Arduino IDE a baixar o suporte ao ESP32. Sem ele, a placa nem aparece nas opções.">
+          <p>1. Qual é o passo crucial pra IDE reconhecer o ESP32-S3?</p>
+          <div class="quiz-options">
+            <button data-value="a">Reiniciar o computador.</button>
+            <button data-value="b">Adicionar a URL do gerenciador de placas da Espressif.</button>
+            <button data-value="c">Comprar a versão paga do Arduino IDE.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="Velocidades diferentes entre Serial.begin() e o monitor causam saída ilegível.">
+          <p>2. Por que o monitor serial está mostrando símbolos estranhos tipo <code class="inline">⌐█▒▓</code>?</p>
+          <div class="quiz-options">
+            <button data-value="a">O cabo USB tá com defeito.</button>
+            <button data-value="b">O Arduino IDE precisa reinstalar.</button>
+            <button data-value="c">A velocidade (baud) do monitor não bate com a do código.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Segurar BOOT durante o reset força o modo de programação. É a manobra clássica quando o upload falha.">
+          <p>3. O upload tá travado em "Connecting......" há um minuto. Primeira coisa a tentar:</p>
+          <div class="quiz-options">
+            <button data-value="a">Segurar BOOT, dar RESET, e soltar o BOOT.</button>
+            <button data-value="b">Reinstalar o Windows.</button>
+            <button data-value="c">Trocar o ESP32-S3 por um Arduino Uno.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="2">
+        <p style="margin:0 0 8px"><strong>Concluiu o módulo 2?</strong> Marque pra acompanhar seu progresso.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-1.html"><span class="arrow">← Anterior</span><span class="title">1 · Eletrônica do zero absoluto</span></a>
+      <a href="modulo-3.html" class="next"><span class="arrow">Próximo →</span><span class="title">3 · Botão arcade como entrada</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 2 · Primeiro contato com ESP32-S3</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>

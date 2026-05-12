@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 6 · Integração com o game — Curso BigBoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">⚡</span><span>ESP32-S3 · BigBoom</span></div>
+    <div class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="modulo-0.html">0 · Bancada</a>
+      <a href="modulo-1.html">1 · Eletrônica</a>
+      <a href="modulo-2.html">2 · ESP32-S3</a>
+      <a href="modulo-3.html">3 · Botão</a>
+      <a href="modulo-4.html">4 · LED</a>
+      <a href="modulo-5.html">5 · HID</a>
+      <a href="modulo-6.html" class="active">6 · Game</a>
+      <a href="modulo-7.html">7 · Solda</a>
+      <a href="modulo-8.html">8 · Operação</a>
+    </div>
+  </div>
+</nav>
+
+<header class="module-hero container">
+  <div class="pill">MÓDULO 6 · 3 aulas · ~40 min</div>
+  <h1>Integração com o game no totem</h1>
+  <p>O hardware tá pronto. Agora é casar a tecla certa com o que o game espera, validar no totem real e ajustar a sensação até ficar gostoso de jogar.</p>
+</header>
+
+<div class="container module-layout">
+
+  <aside class="toc">
+    <h4>Aulas deste módulo</h4>
+    <a href="#aula-61">6.1 · Mapeamento de tecla</a>
+    <a href="#aula-62">6.2 · Teste com o game</a>
+    <a href="#aula-63">6.3 · Ajuste de sensação</a>
+    <a href="#quiz">Quiz do módulo</a>
+  </aside>
+
+  <main>
+
+    <!-- ========== AULA 6.1 ========== -->
+    <section class="lesson" id="aula-61">
+      <h2><span class="num">6.1</span> Mapeamento de tecla</h2>
+
+      <p>O game <em>Test Your Might</em> da BigBoom espera uma tecla específica como input do botão. Antes de ligar o ESP, alinhe com o time do game qual é.</p>
+
+      <h3>Perguntas pra fazer ao time do game</h3>
+      <div class="card" style="margin:18px 0">
+        <ul class="checklist">
+          <li><strong>Qual a tecla?</strong> <code class="inline">ESPAÇO</code>, <code class="inline">ENTER</code>, uma letra como <code class="inline">A</code>?</li>
+          <li><strong>O game reage no PRESS, no RELEASE, ou na duração?</strong></li>
+          <li><strong>Tem combinação com modificadores?</strong> (Ctrl+algo, Shift+algo) — improvável, mas pergunta.</li>
+          <li><strong>Em qual estado/tela do game a tecla deve funcionar?</strong> Menu? Apenas durante a partida?</li>
+          <li><strong>Quem dá o "go" pra começar a partida — uma tecla diferente?</strong> Talvez o totem precise de 2 botões mapeados.</li>
+        </ul>
+      </div>
+
+      <h3>Tabela de mapeamento (preencha antes do evento)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ação do jogador</th><th>Tecla esperada pelo game</th><th>Código no ESP</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Apertar botão (ataque/força)</td><td><code class="inline">ESPAÇO</code></td><td><code class="inline">Keyboard.write(' ');</code></td></tr>
+            <tr><td>Iniciar partida</td><td><code class="inline">ENTER</code></td><td><code class="inline">Keyboard.press(KEY_RETURN); ...</code></td></tr>
+            <tr><td>Resetar/voltar ao menu</td><td><code class="inline">ESC</code></td><td><code class="inline">Keyboard.press(KEY_ESC); ...</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Mapa de teclas comuns do Arduino HID</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Teclas de ação</h4>
+          <ul>
+            <li><code class="inline">KEY_RETURN</code> · Enter</li>
+            <li><code class="inline">KEY_ESC</code> · Esc</li>
+            <li><code class="inline">KEY_BACKSPACE</code></li>
+            <li><code class="inline">KEY_TAB</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Setas e modificadores</h4>
+          <ul>
+            <li><code class="inline">KEY_LEFT_ARROW</code></li>
+            <li><code class="inline">KEY_UP_ARROW</code></li>
+            <li><code class="inline">KEY_LEFT_CTRL</code></li>
+            <li><code class="inline">KEY_LEFT_SHIFT</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Função</h4>
+          <ul>
+            <li><code class="inline">KEY_F1</code> … <code class="inline">KEY_F12</code></li>
+            <li><code class="inline">KEY_PAGE_UP</code></li>
+            <li><code class="inline">KEY_HOME</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Sugestão de pacto com o time do game</div>
+        <p>Use <strong>uma tecla que não aparece naturalmente no teclado de quem está usando o PC do totem</strong>. Se o operador precisar digitar algo durante o evento, ESPAÇO ou ENTER podem interferir. Considere <code class="inline">F11</code> ou <code class="inline">F12</code> — improvável de ser digitado por acidente.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 6.2 ========== -->
+    <section class="lesson" id="aula-62">
+      <h2><span class="num">6.2</span> Teste com o game</h2>
+
+      <p>Você já validou no Bloco de Notas que a tecla chega no PC. Agora é a hora da verdade: o game.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Pipeline de teste com o game">
+          <!-- Estações -->
+          <g transform="translate(20,80)">
+            <rect width="160" height="80" rx="10" fill="#131c2e" stroke="#a3e635" stroke-width="2"/>
+            <text x="80" y="32" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">1. Bloco de Notas</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Tecla chega no PC ✓</text>
+            <text x="80" y="70" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">isola o ESP</text>
+          </g>
+
+          <path d="M 180 120 L 220 120" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arr)"/>
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#cbd5e1"/></marker></defs>
+
+          <g transform="translate(220,80)">
+            <rect width="160" height="80" rx="10" fill="#131c2e" stroke="#fbbf24" stroke-width="2"/>
+            <text x="80" y="32" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="13" font-weight="700">2. Game em janela</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">Game reage à tecla ✓</text>
+            <text x="80" y="70" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">notebook qualquer</text>
+          </g>
+
+          <path d="M 380 120 L 420 120" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arr)"/>
+
+          <g transform="translate(420,80)">
+            <rect width="160" height="80" rx="10" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <text x="80" y="32" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="13" font-weight="700">3. Totem real</text>
+            <text x="80" y="52" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">No PC do evento ✓</text>
+            <text x="80" y="70" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">mesma rotina</text>
+          </g>
+
+          <path d="M 580 120 L 620 120" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arr)"/>
+
+          <g transform="translate(620,80)">
+            <rect width="120" height="80" rx="10" fill="#131c2e" stroke="#a3e635" stroke-width="2"/>
+            <text x="60" y="40" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="13" font-weight="700">PRONTO</text>
+            <text x="60" y="58" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="11">pra evento</text>
+          </g>
+
+          <text x="380" y="220" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="13">Cada etapa <strong>isola um possível problema</strong>. Não pula — facilita o debug.</text>
+        </svg>
+      </div>
+
+      <h3>Roteiro de teste no game</h3>
+      <ol>
+        <li><strong>Plugue o ESP no notebook do operador</strong>. Aguarde alguns segundos.</li>
+        <li>Abra o game.</li>
+        <li>Confirme que o cursor/foco está dentro da janela do game.</li>
+        <li>Aperta o botão arcade. Veja a reação:
+          <ul>
+            <li>✅ <strong>Reagiu certinho</strong>: ganhou. Vai pro próximo passo.</li>
+            <li>⚠ <strong>Reagiu errado</strong> (tecla diferente?): verifica o mapeamento.</li>
+            <li>❌ <strong>Não reagiu</strong>: o game pode estar em fullscreen exclusivo, sem foco, ou ignora HID — checa com o time.</li>
+          </ul>
+        </li>
+        <li>Aperta 10 vezes rápido. Veja se nenhum clique se perde.</li>
+        <li>Segura o botão por 2 segundos. Confirma que <strong>não</strong> tá enviando repetições não desejadas (a não ser que seja propositalmente).</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Bug clássico: game em fullscreen exclusivo</div>
+        <p>Algum game em modo fullscreen exclusivo (DirectX) pode <strong>ignorar HID</strong>. Solução: pedir ao time do game pra rodar em "borderless windowed" ou "windowed fullscreen", que aceita input HID normal.</p>
+      </div>
+
+      <h3>Confirmações finais antes do evento</h3>
+      <ul class="checklist">
+        <li>O ESP é reconhecido como "Teclado HID" no Gerenciador de Dispositivos do PC do evento.</li>
+        <li>A tecla certa chega no Bloco de Notas.</li>
+        <li>O game reage corretamente ao apertar o botão.</li>
+        <li>Apertar várias vezes seguidas funciona sem perder cliques.</li>
+        <li>Segurar o botão não trava o game nem dispara cliques fantasmas.</li>
+        <li>Desconectar e reconectar o ESP volta a funcionar sem mexer no game.</li>
+      </ul>
+    </section>
+
+    <!-- ========== AULA 6.3 ========== -->
+    <section class="lesson" id="aula-63">
+      <h2><span class="num">6.3</span> Ajuste de sensação</h2>
+
+      <p>Funcionando não basta — precisa estar <em>gostoso</em> de apertar. O totem é experiência sensorial. Aqui estão os ajustes que importam.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>⏱ Atraso percebido</h4>
+          <p style="color:var(--text-2)">Entre o aperto físico e a reação no game (LED + tecla), o atraso total deve ficar <strong>abaixo de 50 ms</strong>. Tudo acima disso o cérebro percebe como "lag".</p>
+          <p style="color:var(--text-3); font-size:13px">Diminua o <code class="inline">debounceMs</code> se necessário. 20 ms é seguro pra maioria dos botões arcade.</p>
+        </div>
+        <div class="card">
+          <h4>💡 Brilho do LED</h4>
+          <p style="color:var(--text-2)">No idle, o brilho deve <strong>convidar sem ofuscar</strong>. No impacto, <strong>chama atenção</strong>. Cabines tipicamente usam:</p>
+          <p style="color:var(--text-3); font-size:13px">Idle: <code class="inline">setBrightness(40-80)</code> · Impacto: brilho total + cor saturada.</p>
+        </div>
+        <div class="card">
+          <h4>🎨 Cor do LED</h4>
+          <p style="color:var(--text-2)">Use a <strong>cor da identidade da BigBoom</strong> no idle. Pra impacto, branco quente ou laranja saturado (255, 120, 0) costuma funcionar — parece "fogo / impacto".</p>
+        </div>
+        <div class="card">
+          <h4>🔁 Duração do impacto</h4>
+          <p style="color:var(--text-2)">Flash entre <strong>60 e 150 ms</strong>. Curto demais ninguém vê, longo demais parece travado e perde cliques rápidos.</p>
+          <p style="color:var(--text-3); font-size:13px">Comece com 100 ms e ajuste.</p>
+        </div>
+      </div>
+
+      <h3>Versão final ajustável — parâmetros no topo</h3>
+      <p>Coloque os números mágicos no topo do código pra facilitar ajuste no evento sem mexer na lógica:</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>bigboom_v2_ajustes.ino — só o topo</span></div>
+<pre><code>// ============================================
+// PARÂMETROS DE AJUSTE — mude só aqui
+// ============================================
+#define BUTTON_PIN          4
+#define LED_PIN             18
+#define NUM_LEDS            30
+
+#define TECLA_APERTO        ' '       // tecla enviada ao PC
+
+const int          BRILHO_IDLE     = 60;     // 0-255
+const int          BRILHO_IMPACTO  = 220;
+const int          R_IDLE = 30, G_IDLE = 8,  B_IDLE = 0;
+const int          R_HIT  = 255, G_HIT  = 120, B_HIT  = 0;
+
+const unsigned long DEBOUNCE_MS    = 25;
+const unsigned long IMPACTO_MS     = 100;
+const unsigned long FRAME_MS       = 30;
+// ============================================</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Diário de ajustes</div>
+        <p>No primeiro teste real com público (mesmo informal — leva pro evento de teste ou pra um amigo), <strong>anote</strong>: "ficou rápido demais?", "LED tá vendo só de perto?", "alguém apertou e não percebeu reação?". Esses ajustes finos só aparecem com gente real apertando.</p>
+      </div>
+    </section>
+
+    <!-- ========== QUIZ ========== -->
+    <section class="lesson" id="quiz">
+      <div class="quiz">
+        <h3>🎯 Quiz · módulo 6</h3>
+
+        <div class="quiz-q" data-correct="b" data-explain="Funcionou no Notepad mas não no game = problema no game ou no foco. Quase nunca é o ESP.">
+          <p>1. O Bloco de Notas recebe a tecla, mas o game não reage. Onde investigar primeiro?</p>
+          <div class="quiz-options">
+            <button data-value="a">Trocar o ESP32 — pode estar com defeito.</button>
+            <button data-value="b">Verificar se o game tem foco e se aceita HID (ex: pode estar em fullscreen exclusivo).</button>
+            <button data-value="c">Reinstalar o Windows.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="a" data-explain="Acima de ~50 ms o cérebro percebe como lag. Manter o pipeline aperto→reação curto é essencial.">
+          <p>2. O atraso entre apertar o botão e o game reagir é percebido como "lag" a partir de aproximadamente:</p>
+          <div class="quiz-options">
+            <button data-value="a">50 ms</button>
+            <button data-value="b">500 ms</button>
+            <button data-value="c">2 segundos</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="ESPAÇO/ENTER são as mais 'invadidas' por uso natural. F11/F12 quase nunca alguém aperta sem querer no PC do operador.">
+          <p>3. Por que escolher uma tecla <em>menos comum</em> (tipo F11) em vez de ESPAÇO pra o botão arcade?</p>
+          <div class="quiz-options">
+            <button data-value="a">F11 é mais rápida.</button>
+            <button data-value="b">ESPAÇO é proibido em HID.</button>
+            <button data-value="c">Diminui chance de operador digitar algo no PC do totem e interferir no game.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="checkpoint" data-checkpoint-mod="6">
+        <p style="margin:0 0 8px"><strong>Game integrado!</strong> Funcionou no totem. Hora de migrar pra montagem soldada.</p>
+        <button class="btn btn-primary">Marcar módulo como concluído</button>
+      </div>
+    </section>
+
+    <nav class="module-nav">
+      <a href="modulo-5.html"><span class="arrow">← Anterior</span><span class="title">5 · ESP32-S3 como teclado USB</span></a>
+      <a href="modulo-7.html" class="next"><span class="arrow">Próximo →</span><span class="title">7 · Solda, acabamento e montagem</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">⚡</span><span>Curso ESP32-S3 BigBoom</span></div>
+    <div>Módulo 6 · Integração com o game</div>
+  </div>
+</footer>
+
+<script src="assets/script.js"></script>
+</body>
+</html>
