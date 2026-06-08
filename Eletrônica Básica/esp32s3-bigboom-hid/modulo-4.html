@@ -140,6 +140,29 @@
         <div class="callout-title">⚠ Não alimente fita pelo USB do ESP32</div>
         <p>O USB do PC entrega no máximo <code class="inline">500 mA</code> (ou 900 mA em portas USB 3). Sua fita vai pedir muito mais. Use uma <strong>fonte separada</strong> de 5V — só conecte o <strong>GND</strong> da fonte ao GND do ESP pra eles "conversarem".</p>
       </div>
+
+      <h3>De onde vem a energia de cada coisa</h3>
+      <p>Essa é a dúvida que confunde quase todo mundo no começo. São <strong>duas alimentações separadas</strong>, que só se encontram no GND:</p>
+      <div class="flow">
+        <div class="step"><span class="n">USB DO PC</span>Alimenta e programa o <strong>ESP32</strong> (a parte de lógica/cérebro).</div>
+        <div class="step"><span class="n">FONTE 5V</span>Alimenta a <strong>fita LED</strong> (a parte de potência). É a sua fonte de 5V.</div>
+        <div class="step"><span class="n">GND COMUM</span>O <strong>−</strong> da fonte liga no <strong>GND</strong> do ESP, pra os dois "falarem a mesma língua".</div>
+      </div>
+      <div class="callout info">
+        <div class="callout-title">🎯 Respondendo direto: a placa NÃO alimenta a fita</div>
+        <p style="margin-bottom:0">O USB do PC não dá conta da corrente que a fita pede. Então quem alimenta a fita é <strong>a sua fonte de 5V</strong>, não o ESP. A placa só faz duas coisas com a fita: manda o <strong>sinal de dados</strong> (pelo GPIO → resistor → DIN) e <strong>compartilha o GND</strong>. Pensa assim: a fonte dá a "força", o ESP dá as "ordens".</p>
+      </div>
+
+      <h3>E a minha fonte tem plugue — preciso cortar?</h3>
+      <p><strong>Não precisa cortar.</strong> A sua fonte termina num <strong>plugue barril</strong> (o conector redondo). Você tem dois caminhos:</p>
+      <ul class="checklist">
+        <li><strong>Recomendado — adaptador de barril fêmea com bornes</strong> (<code class="inline">conector P4 fêmea borne</code> ou <code class="inline">DC jack screw terminal</code>). Você encaixa o plugue da fonte nele e ganha dois parafusinhos <code class="inline">+</code> e <code class="inline">−</code>, prontos pra receber os fios da fita. Nada de cortar, e dá pra desfazer quando quiser.</li>
+        <li><strong>Alternativa — cortar e descascar:</strong> dá pra cortar o plugue e descascar os dois fios de dentro. Funciona, mas aí você perde o plugue e não tem mais volta. Só faça se não tiver o adaptador.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">🔌 Antes de ligar na fita: meça</div>
+        <p style="margin-bottom:0">Com a fonte encaixada no adaptador, confirme a polaridade com o multímetro: <strong>ponta vermelha no borne <code class="inline">+</code>, preta no <code class="inline">−</code></strong> — deve dar ~5V. Assim você sabe com certeza qual parafuso é o 5V e qual é o GND da fita, sem chutar. O passo a passo da medição está no Módulo 1. <span class="ref-chip">→ Módulo 1.4</span></p>
+      </div>
     </section>
 
     <!-- ========== AULA 4.2 ========== -->
@@ -207,6 +230,19 @@
           <text x="280" y="290" fill="#94a3b8" font-family="Inter" font-size="10">GND comum entre fonte, fita e ESP</text>
         </svg>
         <div class="diagram-caption">Ligações: GPIO 18 → resistor 330 Ω → DIN da fita. 5V e GND da fita ligam na fonte externa. GND da fonte une com GND do ESP32. Capacitor 1000 µF entre 5V e GND da fita estabiliza a alimentação.</div>
+      </div>
+
+      <p>São mais ligações que o botão do Módulo 3, então vá <strong>uma de cada vez</strong>, conferindo antes de seguir. O botão pode continuar montado — a fita usa outro pino (<code class="inline">GPIO 18</code>).</p>
+      <ol>
+        <li><strong>Meça a fonte primeiro.</strong> Antes de tudo, confirme com o multímetro que a fonte entrega ~5V (Módulo 1.4). Só depois encoste na fita. <span class="ref-chip">→ Módulo 1.4</span></li>
+        <li><strong>Dados:</strong> <code class="inline">GPIO 18</code> do ESP → resistor <code class="inline">330 Ω</code> → <code class="inline">DIN</code> da fita (a entrada de dados, do lado da <em>seta</em>). O resistor protege o primeiro LED.</li>
+        <li><strong>Alimentação da fita:</strong> o <code class="inline">5V</code> e o <code class="inline">GND</code> da fita vão na <strong>fonte 5V externa</strong> (não no ESP). Use o adaptador de bornes da aula anterior.</li>
+        <li><strong>GND comum:</strong> ligue o <code class="inline">GND</code> da fonte <em>também</em> ao <code class="inline">GND</code> do ESP. Sem essa união, a fita não entende o sinal de dados.</li>
+        <li><strong>Capacitor (recomendado):</strong> <code class="inline">1000 µF</code> entre <code class="inline">5V</code> e <code class="inline">GND</code> da fita, perto do começo dela. Ele segura os picos quando muitos LEDs acendem de uma vez.</li>
+      </ol>
+      <div class="callout warn">
+        <div class="callout-title">⚠ Confira a polaridade do capacitor</div>
+        <p style="margin-bottom:0">O capacitor tem lado certo (Módulo 1): a perna marcada com a <strong>listra</strong> é o negativo (<code class="inline">−</code>) e vai no <code class="inline">GND</code>. Invertido, ele esquenta e pode estourar.</p>
       </div>
 
       <h3>Instalando a biblioteca Adafruit NeoPixel</h3>

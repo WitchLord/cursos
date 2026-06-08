@@ -40,7 +40,7 @@
   <aside class="toc">
     <h4>Aulas deste módulo</h4>
     <a href="#aula-31">3.1 · Botão NA e pull-up</a>
-    <a href="#aula-32">3.2 · Detectando clique</a>
+    <a href="#aula-32">3.2 · Montar e ler o botão</a>
     <a href="#aula-33">3.3 · Debounce</a>
     <a href="#aula-34">3.4 · Clique, segurar e soltar</a>
     <a href="#quiz">Quiz do módulo</a>
@@ -144,13 +144,128 @@
 
     <!-- ========== AULA 3.2 ========== -->
     <section class="lesson" id="aula-32">
-      <h2><span class="num">3.2</span> Detectando o clique</h2>
+      <h2><span class="num">3.2</span> Montar na protoboard e ler o botão</h2>
 
-      <p>Versão mais simples possível: ler o botão num loop e imprimir no serial. Sem polidez — só pra confirmar que a leitura responde.</p>
+      <p><strong>Esta é a sua primeira montagem física.</strong> Até aqui (Módulo 2) a placa ficou sozinha no cabo USB. Agora vamos ligar o primeiro componente — e calma, são só <strong>dois fios</strong>. A ordem é sempre essa: <strong>(1)</strong> montar, <strong>(2)</strong> mandar o código, <strong>(3)</strong> testar.</p>
+
+      <h3>Passo 1 · Monte o circuito na protoboard</h3>
+      <p>Lembra do Módulo 1.3: cada <strong>coluna de furos</strong> da protoboard é como um "fio" por dentro. A gente usa isso pra ligar o botão ao ESP32 sem soldar nada.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" aria-label="Montagem na protoboard: ESP32 com dois jumpers até o botão arcade">
+          <!-- protoboard -->
+          <rect x="30" y="120" width="410" height="200" rx="8" fill="#f1ecd8" stroke="#bcb285"/>
+          <rect x="30" y="212" width="410" height="14" fill="#e4dcc0"/>
+          <text x="320" y="223" text-anchor="middle" fill="#9c9067" font-family="Inter" font-size="9">vala central</text>
+          <g fill="#cbbf91">
+            <circle cx="250" cy="150" r="2.2"/><circle cx="272" cy="150" r="2.2"/><circle cx="294" cy="150" r="2.2"/><circle cx="316" cy="150" r="2.2"/><circle cx="338" cy="150" r="2.2"/><circle cx="360" cy="150" r="2.2"/><circle cx="382" cy="150" r="2.2"/><circle cx="404" cy="150" r="2.2"/>
+            <circle cx="250" cy="172" r="2.2"/><circle cx="272" cy="172" r="2.2"/><circle cx="294" cy="172" r="2.2"/><circle cx="316" cy="172" r="2.2"/><circle cx="338" cy="172" r="2.2"/><circle cx="360" cy="172" r="2.2"/><circle cx="382" cy="172" r="2.2"/><circle cx="404" cy="172" r="2.2"/>
+            <circle cx="250" cy="194" r="2.2"/><circle cx="272" cy="194" r="2.2"/><circle cx="294" cy="194" r="2.2"/><circle cx="316" cy="194" r="2.2"/><circle cx="338" cy="194" r="2.2"/><circle cx="360" cy="194" r="2.2"/><circle cx="382" cy="194" r="2.2"/><circle cx="404" cy="194" r="2.2"/>
+            <circle cx="250" cy="248" r="2.2"/><circle cx="272" cy="248" r="2.2"/><circle cx="294" cy="248" r="2.2"/><circle cx="316" cy="248" r="2.2"/><circle cx="338" cy="248" r="2.2"/><circle cx="360" cy="248" r="2.2"/><circle cx="382" cy="248" r="2.2"/><circle cx="404" cy="248" r="2.2"/>
+            <circle cx="250" cy="270" r="2.2"/><circle cx="272" cy="270" r="2.2"/><circle cx="294" cy="270" r="2.2"/><circle cx="316" cy="270" r="2.2"/><circle cx="338" cy="270" r="2.2"/><circle cx="360" cy="270" r="2.2"/><circle cx="382" cy="270" r="2.2"/><circle cx="404" cy="270" r="2.2"/>
+            <circle cx="250" cy="292" r="2.2"/><circle cx="272" cy="292" r="2.2"/><circle cx="294" cy="292" r="2.2"/><circle cx="316" cy="292" r="2.2"/><circle cx="338" cy="292" r="2.2"/><circle cx="360" cy="292" r="2.2"/><circle cx="382" cy="292" r="2.2"/><circle cx="404" cy="292" r="2.2"/>
+          </g>
+
+          <!-- ESP32 a cavalo da vala -->
+          <rect x="60" y="135" width="150" height="170" rx="6" fill="#131c2e" stroke="#a3e635" stroke-width="1.5"/>
+          <text x="135" y="158" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="12" font-weight="700">ESP32-S3</text>
+          <text x="135" y="298" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="9">encaixado "a cavalo" da vala</text>
+          <g font-family="JetBrains Mono" font-size="10">
+            <circle cx="210" cy="200" r="3.5" fill="#fbbf24"/><text x="172" y="194" text-anchor="end" fill="#fbbf24">GPIO 4</text>
+            <circle cx="210" cy="250" r="3.5" fill="#fbbf24"/><text x="172" y="244" text-anchor="end" fill="#cbd5e1">GND</text>
+          </g>
+
+          <!-- Botão arcade -->
+          <g transform="translate(620,140)">
+            <ellipse cx="0" cy="22" rx="52" ry="12" fill="#1e293b"/>
+            <circle r="46" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+            <circle cx="-13" cy="-15" r="11" fill="rgba(255,255,255,0.28)"/>
+            <text x="0" y="98" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">Botão arcade</text>
+            <line x1="-20" y1="38" x2="-20" y2="66" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="20" y1="38" x2="20" y2="66" stroke="#cbd5e1" stroke-width="3"/>
+            <circle cx="-20" cy="70" r="4" fill="#fbbf24"/>
+            <circle cx="20" cy="70" r="4" fill="#fbbf24"/>
+          </g>
+
+          <!-- jumpers (curvas suaves, sem texto por cima) -->
+          <path d="M213 200 Q 405 186 600 210" fill="none" stroke="#a3e635" stroke-width="3"/>
+          <path d="M213 250 Q 440 318 640 212" fill="none" stroke="#94a3b8" stroke-width="3"/>
+
+          <!-- legenda no topo (área livre, longe dos fios) -->
+          <line x1="40" y1="36" x2="72" y2="36" stroke="#a3e635" stroke-width="3"/>
+          <text x="80" y="40" fill="#a3e635" font-family="Inter" font-size="11" font-weight="700">verde: GPIO 4 → um terminal do botão</text>
+          <line x1="40" y1="58" x2="72" y2="58" stroke="#94a3b8" stroke-width="3"/>
+          <text x="80" y="62" fill="#94a3b8" font-family="Inter" font-size="11" font-weight="700">cinza: GND → o outro terminal</text>
+        </svg>
+        <div class="diagram-caption">Só dois jumpers: um do <code class="inline">GPIO 4</code> a um terminal do botão, outro do <code class="inline">GND</code> ao outro terminal. O ESP fica encaixado "a cavalo" da vala central da protoboard.</div>
+      </div>
+
+      <ol>
+        <li><strong>Encaixe o ESP32 na protoboard "a cavalo" da vala central</strong> — uma fileira de pinos de cada lado da canaleta do meio. Assim cada pino cai numa coluna separada, sem encostar no vizinho.</li>
+        <li><strong>Ache os pinos <code class="inline">GPIO 4</code> e <code class="inline">GND</code></strong> pela serigrafia (os textinhos da placa, do Módulo 2). Costumam vir como <code class="inline">4</code>/<code class="inline">G4</code> e <code class="inline">GND</code>.</li>
+        <li><strong>Jumper 1:</strong> uma ponta na <em>coluna</em> do <code class="inline">GPIO 4</code>, a outra ponta num terminal do botão.</li>
+        <li><strong>Jumper 2:</strong> uma ponta na <em>coluna</em> do <code class="inline">GND</code>, a outra no <em>outro</em> terminal do botão.</li>
+        <li><strong>Pronto.</strong> Sem resistor, sem mais nada — o pull-up é interno (aula 3.1).</li>
+      </ol>
+
+      <div class="callout info">
+        <div class="callout-title">🔍 Como saber qual terminal do botão é qual</div>
+        <p>No botão arcade típico, os <strong>dois terminais grandes</strong> são os do contato. <strong>Não importa qual vai pro GPIO ou pro GND</strong> — é só um interruptor, funciona nos dois sentidos. Se o seu modelo tem <em>quatro</em> terminais, dois são pra LED iluminado interno (ignore por enquanto) e dois são o contato.</p>
+      </div>
+
+      <h3>Como o fio se prende no botão (terminais faston)</h3>
+      <p>Repara no seu botão: os terminais são <strong>lâminas chatas de metal</strong> (chamadas <em>faston</em> ou <em>spade</em>) — não são furos pra espetar o fio. Pra prender um fio nelas, do mais fácil ao mais trabalhoso:</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" aria-label="Como ligar o fio no terminal faston do botão">
+          <defs>
+            <marker id="arrowF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#a3e635"/>
+            </marker>
+          </defs>
+          <!-- corpo do botão -->
+          <rect x="36" y="74" width="86" height="74" rx="8" fill="#1e293b" stroke="#475569"/>
+          <text x="79" y="166" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">botão</text>
+          <!-- lâmina faston -->
+          <rect x="122" y="101" width="84" height="20" fill="#cbd5e1" stroke="#94a3b8"/>
+          <circle cx="170" cy="111" r="4" fill="#1e293b"/>
+          <text x="160" y="92" text-anchor="middle" fill="#e2e8f0" font-family="Inter" font-size="11" font-weight="700">terminal faston</text>
+          <text x="160" y="146" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">(lâmina chata de metal)</text>
+
+          <!-- seta de encaixe -->
+          <path d="M 268 111 L 214 111" fill="none" stroke="#a3e635" stroke-width="2" marker-end="url(#arrowF)"/>
+          <text x="300" y="150" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="10">empurra por pressão</text>
+
+          <!-- conector faston fêmea -->
+          <rect x="270" y="99" width="78" height="24" rx="4" fill="#9aa3af" stroke="#6b7280"/>
+          <text x="309" y="90" text-anchor="middle" fill="#e2e8f0" font-family="Inter" font-size="11" font-weight="700">faston fêmea</text>
+          <!-- crimpe + fio -->
+          <rect x="348" y="103" width="18" height="16" rx="2" fill="#7f1d1d"/>
+          <path d="M366 111 H672" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+          <text x="520" y="98" text-anchor="middle" fill="#fca5a5" font-family="Inter" font-size="11" font-weight="700">fio → vai pra protoboard</text>
+        </svg>
+        <div class="diagram-caption">O jeito mais comum: um <strong>conector faston fêmea</strong> crimpado num fio, que encaixa por pressão na lâmina do botão. A outra ponta do fio vai na protoboard.</div>
+      </div>
+
+      <ul class="checklist">
+        <li><strong>Conector faston fêmea (mais fácil, sem solda):</strong> um terminalzinho de metal que <strong>encaixa por pressão</strong> na lâmina. Você crimpa (ou solda) um fio nele e empurra na lâmina. É o que vem na maioria dos kits de botão arcade — provavelmente já tem os seus.</li>
+        <li><strong>Solda direta:</strong> encosta o ferro na lâmina, aquece e solda o fio direto. Firme e definitivo (você aprende a soldar no Módulo 7). <span class="ref-chip">→ Módulo 7</span></li>
+        <li><strong>Garra jacaré (só pra teste rápido):</strong> uma garrinha "morde" a lâmina e o fio. Ótimo pra testar na bancada agora, sem compromisso — mas solta fácil, não serve pro totem final.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">💡 E a outra ponta, na protoboard?</div>
+        <p style="margin-bottom:0">A ponta do fio que sai do botão precisa entrar firme no furo da protoboard. Se o fio for fininho e mole, emende com um <strong>jumper macho</strong> (a pontinha rígida entra firme no furo) ou descasque bem a ponta. Neste teste de bancada, o que importa é <strong>fazer contato</strong> — capricho no acabamento fica pro Módulo 7.</p>
+      </div>
+
+      <h3>Passo 2 · Mande o código de leitura</h3>
+      <p>Tem um detalhe importante de como o botão "fala": enquanto ele está apertado, o pino fica <strong>LOW o tempo todo</strong> — não é um "bip" único. Se você imprimir o estado a cada volta do loop, o serial vira um rio de texto. O que a gente quer é <strong>1 mensagem por aperto</strong>, e segurar não repetir nada.</p>
+      <p>O truque é olhar a <strong>transição</strong>: imprimir só no <em>instante</em> em que o pino <strong>muda</strong> de solto (HIGH) pra apertado (LOW). Isso se chama <strong>detecção de borda</strong> — o "do once" que você descreveu.</p>
 
       <div class="code-block">
         <div class="code-head"><span>botao_simples.ino</span></div>
 <pre><code>#define BUTTON_PIN 4   // GPIO 4 do ESP32-S3
+
+bool estadoAnterior = HIGH;   // começa solto (o pull-up segura em HIGH)
 
 void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
@@ -159,42 +274,35 @@ void setup() {
 }
 
 void loop() {
-  int estado = digitalRead(BUTTON_PIN);
+  bool estadoAgora = digitalRead(BUTTON_PIN);
 
-  if (estado == LOW) {
+  // Só dispara na TRANSIÇÃO solto (HIGH) -> apertado (LOW):
+  if (estadoAnterior == HIGH && estadoAgora == LOW) {
     Serial.println("APERTADO!");
-  } else {
-    Serial.println("solto");
   }
 
-  delay(100);  // pra não inundar o serial
+  estadoAnterior = estadoAgora;  // guarda pra comparar na próxima volta
+  delay(10);                     // pequena folga
 }</code></pre>
       </div>
 
-      <h3>Esquema na protoboard</h3>
-      <ul class="checklist">
-        <li>Um terminal do botão → <strong>GPIO 4</strong> do ESP32.</li>
-        <li>Outro terminal do botão → <strong>GND</strong> do ESP32.</li>
-        <li>Sem resistor. Sem mais fio. Sem mais nada.</li>
-      </ul>
-
       <div class="callout info">
-        <div class="callout-title">🔍 Como saber qual terminal é qual</div>
-        <p>No botão arcade típico, os <strong>dois terminais grandes (geralmente parafusos ou faston)</strong> são os do contato. <strong>Não importa qual lado</strong> vai pro GPIO ou pro GND — é só um interruptor. Se o seu modelo tem <em>quatro</em> terminais, dois são pra LED iluminado interno (ignore por enquanto) e dois são o contato.</p>
+        <div class="callout-title">🧠 Por que isso resolve o log sujo</div>
+        <p style="margin-bottom:0">A condição <code class="inline">estadoAnterior == HIGH &amp;&amp; estadoAgora == LOW</code> só é verdadeira no <strong>exato momento</strong> em que o botão passa de solto pra apertado. Enquanto você <em>segura</em>, os dois ficam LOW e nada acontece. Quando solta e aperta de novo, vem outra borda → outro <code class="inline">APERTADO!</code>. Resultado: <strong>1 aperto = 1 mensagem</strong>, sem spam.</p>
       </div>
 
-      <h3>O teste de bancada</h3>
+      <h3>Passo 3 · O teste de bancada</h3>
       <ol>
         <li>Faça upload.</li>
         <li>Abra o monitor serial.</li>
-        <li>O serial deve mostrar <code class="inline">solto</code> várias vezes.</li>
-        <li>Aperte o botão: aparece <code class="inline">APERTADO!</code> várias vezes seguidas.</li>
-        <li>Solte: volta pra <code class="inline">solto</code>.</li>
+        <li>Em repouso, o serial fica <strong>quietinho</strong> (sem spam).</li>
+        <li>Aperte o botão: aparece <strong>um</strong> <code class="inline">APERTADO!</code>. <strong>Segurar não imprime mais nada.</strong></li>
+        <li>Solte e aperte de novo: mais um <code class="inline">APERTADO!</code>.</li>
       </ol>
 
       <div class="callout warn">
-        <div class="callout-title">⚠ Se ficar imprimindo "APERTADO!" sozinho</div>
-        <p>O botão tá em curto, o fio tá ligado errado, ou o GPIO escolhido tá com função especial. Tente outro GPIO (por exemplo, 5 ou 6). Alguns pinos do ESP32-S3 têm <em>strapping</em> ou USB e podem dar conflito.</p>
+        <div class="callout-title">⚠ Às vezes sai 2 ou 3 "APERTADO!" de um aperto só?</div>
+        <p>Isso é normal e tem nome: <strong>bouncing</strong> (o contato metálico "quica" ao fechar). A detecção de borda já tira 90% do ruído, mas o quicar ainda pode escapar. A gente <strong>blinda isso de vez na próxima aula (3.3)</strong>. Se for <em>constante</em> mesmo sem tocar, aí é outra coisa: botão em curto, fio trocado ou GPIO com função especial — tente outro pino (5 ou 6).</p>
       </div>
     </section>
 
@@ -202,7 +310,7 @@ void loop() {
     <section class="lesson" id="aula-33">
       <h2><span class="num">3.3</span> Debounce — o problema invisível</h2>
 
-      <p>Aqui está o detalhe que pega 100% dos iniciantes: quando você aperta um botão físico, os contatos metálicos <strong>quicam</strong> por alguns milissegundos antes de assentar. O ESP32 lê tão rápido que enxerga <em>vários cliques</em> num único aperto.</p>
+      <p>Lembra do teste anterior, quando às vezes saíam <strong>2 ou 3 <code class="inline">APERTADO!</code></strong> de um aperto só? Esse é o detalhe que pega 100% dos iniciantes: quando você aperta um botão físico, os contatos metálicos <strong>quicam</strong> (bounce) por alguns milissegundos antes de assentar. O ESP32 lê tão rápido que enxerga <em>várias bordas</em> num único aperto — por isso a detecção de borda sozinha ainda deixa escapar cliques repetidos.</p>
 
       <div class="diagram">
         <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" aria-label="Sinal sem debounce versus com debounce">

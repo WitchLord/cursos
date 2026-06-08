@@ -52,7 +52,39 @@
     <section class="lesson" id="aula-11">
       <h2><span class="num">1.1</span> O que é eletricidade</h2>
 
-      <p>A melhor analogia pra começar é <strong>água em uma mangueira</strong>. Tudo que você vai aprender daqui em diante encaixa nessa imagem.</p>
+      <p>Antes de qualquer analogia, vamos ao concreto: <strong>o que está acontecendo de verdade dentro do fio</strong>. Com isso na cabeça, a analogia da água (que vem logo abaixo) gruda de vez.</p>
+
+      <div class="callout info">
+        <div class="callout-title">⚛ O que é eletricidade, na real</div>
+        <p>Tudo ao seu redor é feito de <strong>átomos</strong>, e átomos têm <strong>elétrons</strong> — partículas minúsculas de carga negativa girando em volta deles. Em materiais como o cobre (o metal dentro dos fios), alguns elétrons ficam "soltos" e conseguem pular de átomo em átomo.</p>
+        <p style="margin-bottom:0"><strong>Eletricidade é exatamente isso: elétrons se movendo de forma organizada por um material.</strong> Quando bilhões deles "marcham" no mesmo sentido dentro do fio, temos <strong>corrente elétrica</strong>. E pra eles marcharem, precisa de um empurrão — esse empurrão é a <strong>tensão</strong>.</p>
+      </div>
+
+      <h3>Os dois números que você mais vai ver: Volt e Ampère</h3>
+      <p>Quase tudo em eletrônica gira em torno desses dois. Eles são <strong>coisas diferentes</strong> — vale entender cada um isolado antes de juntar.</p>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card" style="border-top:4px solid var(--ambar)">
+          <h4 style="color:var(--ambar)">⚡ Tensão — medida em Volts (V)</h4>
+          <p style="color:var(--text-2)"><strong>É a força que empurra os elétrons.</strong> Mais precisamente, é a <em>diferença de potencial</em> entre dois pontos: o quanto de energia cada carga ganha pra ir de um lado pro outro.</p>
+          <p style="color:var(--text-2)">Se não há diferença de tensão entre dois pontos, os elétrons ficam parados — não existe "vontade" de andar. Quanto maior a tensão, mais forte o empurrão.</p>
+          <p style="color:var(--text-3); font-size:13px; margin-bottom:0">Definição exata: <strong>1 Volt = 1 Joule de energia para cada unidade de carga</strong> que passa.</p>
+        </div>
+        <div class="card" style="border-top:4px solid var(--lima)">
+          <h4 style="color:var(--lima)">🌊 Corrente — medida em Ampères (A)</h4>
+          <p style="color:var(--text-2)"><strong>É quantos elétrons passam por segundo.</strong> Se a tensão é o empurrão, a corrente é <em>quantos</em> elétrons de fato estão atravessando um ponto do fio a cada segundo.</p>
+          <p style="color:var(--text-2)">Muita corrente = muitos elétrons passando juntos (e mais calor no fio). 1 ampère já é uma enxurrada: cerca de 6 quintilhões de elétrons por segundo.</p>
+          <p style="color:var(--text-3); font-size:13px; margin-bottom:0">Definição exata: <strong>1 Ampère = 1 Coulomb de carga por segundo</strong> (Coulomb é a "quantidade" de elétrons).</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">🔑 Como os dois se relacionam</div>
+        <p style="margin-bottom:0">A <strong>tensão (V)</strong> é o <em>empurrão disponível</em>; a <strong>corrente (A)</strong> é o <em>fluxo que realmente acontece</em>. Dá pra ter tensão sem corrente — empurrão pronto, mas nada passando ainda — igual a uma tomada na parede: tem 127V esperando, mas só "corre" elétron quando você pluga e liga algo.</p>
+      </div>
+
+      <h3 style="margin-top:24px">Agora a analogia que faz tudo grudar</h3>
+      <p>Com os conceitos no lugar, a melhor imagem mental é <strong>água numa mangueira</strong>. Cada coisa que você acabou de ler tem um equivalente aqui:</p>
 
       <div class="diagram">
         <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Analogia de água: tensão é pressão, corrente é vazão">
@@ -310,98 +342,293 @@
     <section class="lesson" id="aula-14">
       <h2><span class="num">1.4</span> Multímetro na prática</h2>
 
-      <p>O multímetro é o seu detetive. Ele responde três perguntas básicas que vão te salvar muitas vezes.</p>
+      <p>O multímetro é o seu detetive de bancada: é com ele que você descobre se a fonte está boa, se um fio está partido e onde fica o GND. <strong>Nunca pegou um na vida? Perfeito — vamos do zero absoluto, até como segurar nas mãos.</strong></p>
+
+      <h3>Passo 1 · Conheça as partes</h3>
+      <p>São duas coisas: o <strong>aparelho</strong> (a caixa com visor) e as <strong>duas pontas de prova</strong> (os cabos vermelho e preto). A ponta de prova tem nome pra cada parte — e isso importa, porque tem um lugar certo pra segurar e um lugar certo pra encostar.</p>
 
       <div class="diagram">
-        <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Multímetro digital com seletor">
-          <rect x="220" y="20" width="320" height="280" rx="20" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+        <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" aria-label="Partes de uma ponta de prova: plugue, cabo, punho e ponta de metal">
+          <!-- plugue -->
+          <rect x="60" y="104" width="46" height="20" rx="4" fill="#cbd5e1"/>
+          <rect x="48" y="108" width="14" height="12" rx="3" fill="#94a3b8"/>
+          <!-- cabo -->
+          <path d="M106 114 H300" stroke="#ef4444" stroke-width="12" stroke-linecap="round"/>
+          <!-- punho de plástico -->
+          <rect x="300" y="96" width="180" height="36" rx="14" fill="#b91c1c" stroke="#7f1d1d"/>
+          <line x1="330" y1="96" x2="330" y2="132" stroke="#7f1d1d" stroke-width="2"/>
+          <line x1="352" y1="96" x2="352" y2="132" stroke="#7f1d1d" stroke-width="2"/>
+          <line x1="374" y1="96" x2="374" y2="132" stroke="#7f1d1d" stroke-width="2"/>
+          <!-- ponta de metal -->
+          <polygon points="480,107 622,111 622,117 480,121" fill="#e2e8f0"/>
+          <polygon points="618,111 644,114 618,117" fill="#cbd5e1"/>
 
-          <!-- display -->
-          <rect x="250" y="40" width="260" height="70" rx="6" fill="#0a1120"/>
-          <text x="490" y="92" text-anchor="end" fill="#a3e635" font-family="JetBrains Mono" font-size="38" font-weight="700">5.02</text>
-          <text x="498" y="92" text-anchor="end" fill="#a3e635" font-family="JetBrains Mono" font-size="14">V</text>
+          <g font-family="Inter" font-size="13">
+            <line x1="80" y1="100" x2="80" y2="64" stroke="#64748b" stroke-width="1"/>
+            <text x="80" y="54" text-anchor="middle" fill="#e2e8f0" font-weight="700">Plugue</text>
+            <text x="80" y="40" text-anchor="middle" fill="#94a3b8" font-size="11">entra no aparelho</text>
 
-          <!-- seletor -->
-          <circle cx="380" cy="200" r="70" fill="#0a1120"/>
-          <circle cx="380" cy="200" r="56" fill="#1a2540" stroke="#a3e635"/>
-          <!-- ponteiro -->
-          <line x1="380" y1="200" x2="380" y2="155" stroke="#a3e635" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="380" cy="200" r="6" fill="#a3e635"/>
+            <line x1="200" y1="108" x2="200" y2="64" stroke="#64748b" stroke-width="1"/>
+            <text x="200" y="54" text-anchor="middle" fill="#e2e8f0" font-weight="700">Cabo</text>
 
-          <!-- escalas em volta -->
-          <g font-family="JetBrains Mono" font-size="9" fill="#0a1120" font-weight="700">
-            <text x="380" y="143" text-anchor="middle">V⎓</text>
-            <text x="438" y="170" text-anchor="middle">V~</text>
-            <text x="460" y="205" text-anchor="middle">Ω</text>
-            <text x="438" y="245" text-anchor="middle">⟿</text>
-            <text x="380" y="270" text-anchor="middle">A⎓</text>
-            <text x="320" y="245" text-anchor="middle">hFE</text>
-            <text x="300" y="205" text-anchor="middle">mV</text>
-            <text x="320" y="170" text-anchor="middle">OFF</text>
-          </g>
+            <line x1="390" y1="132" x2="390" y2="180" stroke="#a3e635" stroke-width="1.5"/>
+            <text x="390" y="198" text-anchor="middle" fill="#a3e635" font-weight="700">Punho de plástico</text>
+            <text x="390" y="214" text-anchor="middle" fill="#cbd5e1" font-size="11">é AQUI que você segura</text>
 
-          <!-- Pontas -->
-          <g transform="translate(580,120)">
-            <rect width="14" height="120" rx="3" fill="#ef4444"/>
-            <text x="7" y="-6" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">+</text>
-            <text x="40" y="60" fill="#cbd5e1" font-family="Inter" font-size="11">Ponta</text>
-            <text x="40" y="76" fill="#cbd5e1" font-family="Inter" font-size="11">vermelha</text>
-            <text x="40" y="92" fill="#94a3b8" font-family="Inter" font-size="10">no positivo</text>
-          </g>
-
-          <g transform="translate(630,120)">
-            <rect width="14" height="120" rx="3" fill="#1e293b"/>
-            <text x="7" y="-6" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="700">−</text>
-            <text x="40" y="60" fill="#cbd5e1" font-family="Inter" font-size="11">Ponta</text>
-            <text x="40" y="76" fill="#cbd5e1" font-family="Inter" font-size="11">preta</text>
-            <text x="40" y="92" fill="#94a3b8" font-family="Inter" font-size="10">no GND</text>
-          </g>
-
-          <!-- Esquerda: as 3 perguntas -->
-          <g transform="translate(20,40)">
-            <rect width="180" height="240" rx="10" fill="#131c2e" stroke="#2a3656"/>
-            <text x="90" y="30" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="13" font-weight="700">3 perguntas</text>
-
-            <g transform="translate(14,55)">
-              <text x="0" y="0" fill="#fbbf24" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Tem tensão?</text>
-              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Seletor em V⎓</text>
-              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">(corrente contínua)</text>
-            </g>
-
-            <g transform="translate(14,115)">
-              <text x="0" y="0" fill="#38bdf8" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Tem continuidade?</text>
-              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Seletor em ⟿ (apita)</text>
-              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">se fio inteiro</text>
-            </g>
-
-            <g transform="translate(14,175)">
-              <text x="0" y="0" fill="#f472b6" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Onde é GND?</text>
-              <text x="0" y="16" fill="#cbd5e1" font-family="Inter" font-size="11">Combina 1 e 2 pra</text>
-              <text x="0" y="32" fill="#94a3b8" font-family="Inter" font-size="11">descobrir.</text>
-            </g>
+            <line x1="600" y1="111" x2="600" y2="64" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="600" y="54" text-anchor="middle" fill="#38bdf8" font-weight="700">Ponta de metal</text>
+            <text x="600" y="40" text-anchor="middle" fill="#cbd5e1" font-size="11">encosta no ponto a medir</text>
           </g>
         </svg>
-        <div class="diagram-caption">Multímetro digital típico. Foque em três posições: tensão DC (V⎓), continuidade (⟿) e — opcional — resistência (Ω).</div>
+        <div class="diagram-caption">A ponta de prova (são duas: vermelha e preta). Você <strong>segura pelo punho de plástico</strong> e <strong>encosta só a ponta de metal</strong> no que quer medir.</div>
       </div>
 
-      <h3>Roteiro: meça sua fonte 5V antes de plugar na fita</h3>
+      <div class="callout info">
+        <div class="callout-title">🔎 E o aparelho, quais partes?</div>
+        <p style="margin-bottom:0">Três que importam, de cima pra baixo: o <strong>visor</strong> (onde aparece o número), a <strong>chave seletora</strong> (a roda do meio, que você gira pra escolher o que medir) e as <strong>entradas</strong> (os buracos embaixo, onde os plugues dos cabos se encaixam). Você vê todas elas no desenho do próximo passo.</p>
+      </div>
+      <p style="color:var(--text-3); font-size:13px">Obs.: os fios rígidos coloridos do kit são os <em>jumpers</em> — eles vão na protoboard, não no multímetro. As pontas de prova são só essas duas (vermelha e preta), que já vêm com o aparelho.</p>
+
+      <h3>Passo 2 · Encaixe as duas pontas no aparelho</h3>
+      <p>O plugue de cada ponta entra numa <strong>entrada</strong> embaixo do aparelho. Tem 3 ou 4 buracos, mas você usa só dois:</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 460" xmlns="http://www.w3.org/2000/svg" aria-label="Multímetro mostrando onde plugar a ponta preta (COM) e a vermelha (VΩ)">
+          <!-- corpo -->
+          <rect x="170" y="10" width="380" height="300" rx="18" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+          <!-- topo preto -->
+          <path d="M188 10 H532 a18 18 0 0 1 18 18 V62 H170 V28 a18 18 0 0 1 18 -18 Z" fill="#1a1a1a"/>
+          <text x="360" y="40" text-anchor="middle" fill="#fbbf24" font-family="Inter" font-size="13" font-weight="700">multímetro</text>
+
+          <!-- display -->
+          <rect x="205" y="84" width="310" height="58" rx="6" fill="#cfe8c0" stroke="#3f4a36"/>
+          <text x="498" y="130" text-anchor="end" fill="#1a2b12" font-family="JetBrains Mono" font-size="36" font-weight="700">5.02</text>
+          <text x="510" y="130" text-anchor="end" fill="#1a2b12" font-family="JetBrains Mono" font-size="14">V</text>
+
+          <!-- chave seletora -->
+          <circle cx="360" cy="214" r="52" fill="#0a0a0a"/>
+          <circle cx="360" cy="214" r="40" fill="#2a2a2a"/>
+          <line x1="360" y1="214" x2="396" y2="190" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="360" cy="214" r="5" fill="#fbbf24"/>
+          <g font-family="JetBrains Mono" font-size="11" font-weight="700">
+            <text x="360" y="154" text-anchor="middle" fill="#1a1a1a">OFF</text>
+            <text x="430" y="182" text-anchor="middle" fill="#1a1a1a">V⎓</text>
+            <text x="440" y="224" text-anchor="middle" fill="#1a1a1a">V~</text>
+            <text x="290" y="182" text-anchor="middle" fill="#166534">Ω</text>
+            <text x="282" y="224" text-anchor="middle" fill="#1a1a1a">A⎓</text>
+            <text x="312" y="266" text-anchor="middle" fill="#b91c1c">)))</text>
+          </g>
+          <!-- destaque na zona de tensão DC -->
+          <circle cx="430" cy="170" r="11" fill="none" stroke="#0a1120" stroke-width="2"/>
+          <text x="470" y="158" text-anchor="start" fill="#1a1a1a" font-family="Inter" font-size="10" font-weight="700">⟵ aqui p/ 5V</text>
+
+          <!-- entradas -->
+          <circle cx="232" cy="290" r="10" fill="#0a0a0a" stroke="#92400e"/>
+          <circle cx="300" cy="290" r="10" fill="#0a0a0a" stroke="#92400e"/>
+          <circle cx="420" cy="290" r="10" fill="#0a0a0a" stroke="#92400e"/>
+          <circle cx="488" cy="290" r="10" fill="#0a0a0a" stroke="#92400e"/>
+          <g font-family="JetBrains Mono" font-size="9" font-weight="700" fill="#1a1a1a">
+            <text x="232" y="276" text-anchor="middle">20A</text>
+            <text x="300" y="276" text-anchor="middle">mA</text>
+            <text x="420" y="276" text-anchor="middle">COM</text>
+            <text x="488" y="276" text-anchor="middle">VΩ</text>
+          </g>
+
+          <!-- pontas plugadas -->
+          <circle cx="420" cy="290" r="5" fill="#1e293b"/>
+          <path d="M420 298 L 280 420" stroke="#1e293b" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="488" cy="290" r="5" fill="#ef4444"/>
+          <path d="M488 298 L 600 420" stroke="#ef4444" stroke-width="7" fill="none" stroke-linecap="round"/>
+
+          <!-- legendas -->
+          <g font-family="Inter" font-size="13">
+            <text x="245" y="440" text-anchor="middle" fill="#cbd5e1" font-weight="700">Ponta PRETA</text>
+            <text x="245" y="456" text-anchor="middle" fill="#94a3b8">entrada COM (fixa)</text>
+            <text x="595" y="440" text-anchor="middle" fill="#fca5a5" font-weight="700">Ponta VERMELHA</text>
+            <text x="595" y="456" text-anchor="middle" fill="#94a3b8">entrada VΩ</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">As duas pontas vão sempre nas mesmas entradas: <strong>preta no COM</strong>, <strong>vermelha no VΩ</strong>. A chave do meio escolhe o que medir — pra fonte de 5V, gire pra <strong>V⎓</strong> (tensão contínua), faixa <strong>20</strong>.</div>
+      </div>
+
+      <ul class="checklist">
+        <li><strong>Ponta PRETA → entrada <code class="inline">COM</code></strong> (de "comum"). Ela fica aí <strong>o tempo todo</strong>, em qualquer medição. Nunca precisa tirar.</li>
+        <li><strong>Ponta VERMELHA → entrada <code class="inline">VΩ</code></strong> (a que tem os símbolos de volts <code class="inline">V</code> e ohm <code class="inline">Ω</code>; no seu modelo aparece como <code class="inline">VΩmA</code>). É a entrada pra medir <strong>tensão</strong> e <strong>continuidade</strong> — o que vamos usar.</li>
+      </ul>
+      <p>Empurre o plugue com firmeza até encaixar: ele entra uns 5&nbsp;mm e fica seguro. Não precisa rosquear nem forçar demais — se ficou firme, está certo.</p>
+      <div class="callout warn">
+        <div class="callout-title">⚠ Não use a entrada de corrente (<code class="inline">20A</code> / <code class="inline">mA</code>) por enquanto</div>
+        <p>As entradas marcadas <code class="inline">20A</code> e <code class="inline">mA</code> são só pra medir <em>corrente</em> — um uso avançado que, ligado errado num circuito com tensão, causa curto na hora. Pra esse curso, a ponta vermelha fica <strong>sempre</strong> na entrada de <code class="inline">VΩ</code>.</p>
+      </div>
+
+      <h3>Passo 3 · Como segurar as pontas (sem susto)</h3>
+      <p>Aqui é onde quase todo mundo trava na primeira vez — e é mais simples do que parece. Pense nas pontas como <strong>duas canetas</strong>:</p>
+      <ul class="checklist">
+        <li><strong>Uma ponta em cada mão.</strong> Segure pelo <strong>punho de plástico</strong> — nunca pela parte de metal.</li>
+        <li><strong>Encoste só a pontinha de metal</strong> no ponto que quer medir. É um toque leve, como apoiar uma caneta. Não precisa apertar, furar nem prender nada.</li>
+        <li><strong>Medir = os dois toques ao mesmo tempo.</strong> A vermelha num ponto e a preta no outro. O número <em>só aparece</em> com as duas encostadas — uma sozinha não mede nada.</li>
+        <li><strong>Não deixe as duas pontas de metal se tocarem por acidente</strong> enquanto mede algo ligado (isso é um curto). Encostar uma na outra de propósito, só lá no teste de continuidade.</li>
+      </ul>
+      <div class="callout info">
+        <div class="callout-title">🖐 E a segurança do meu corpo?</div>
+        <p style="margin-bottom:0">Nesse projeto tudo é 5V — <strong>não dá choque nenhum</strong>, pode tocar à vontade. O hábito de segurar pelo plástico é pra quando, um dia, você medir tomada (127V/220V) — aí sim importa muito. Já comece com o costume certo.</p>
+      </div>
+
+      <h3>Passo 4 · Ligue e faça seu primeiro toque (numa pilha)</h3>
+      <p>Antes de chegar perto do projeto, faça um ensaio <strong>seguro e à prova de erro</strong>: meça uma pilha comum. Ela não tem como te machucar nem queimar nada — é só pra você treinar o gesto e ganhar confiança.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" aria-label="Medindo uma pilha AA: ponta vermelha no polo positivo, preta no negativo">
+          <rect x="280" y="20" width="170" height="52" rx="6" fill="#cfe8c0" stroke="#3f4a36"/>
+          <text x="424" y="58" text-anchor="end" fill="#1a2b12" font-family="JetBrains Mono" font-size="26" font-weight="700">1.5</text>
+          <text x="438" y="58" text-anchor="end" fill="#1a2b12" font-family="JetBrains Mono" font-size="12">V</text>
+          <text x="365" y="88" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="11">o que o visor mostra</text>
+
+          <rect x="240" y="170" width="220" height="64" rx="8" fill="#1a2540" stroke="#94a3b8"/>
+          <rect x="240" y="170" width="58" height="64" rx="8" fill="#243152"/>
+          <text x="362" y="207" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="13" font-weight="700">PILHA AA · 1,5V</text>
+          <rect x="460" y="188" width="14" height="28" rx="2" fill="#cbd5e1"/>
+          <text x="487" y="209" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="20" font-weight="700">+</text>
+          <text x="262" y="209" text-anchor="middle" fill="#f87171" font-family="JetBrains Mono" font-size="20" font-weight="700">−</text>
+
+          <path d="M540 110 L 476 196" stroke="#ef4444" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <text x="566" y="104" text-anchor="middle" fill="#fca5a5" font-family="Inter" font-size="13" font-weight="700">vermelha no +</text>
+          <path d="M182 110 L 258 196" stroke="#1e293b" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <text x="158" y="104" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="13" font-weight="700">preta no −</text>
+        </svg>
+        <div class="diagram-caption">Seu primeiro toque: uma pilha AA. Vermelha no <strong>+</strong> (a pontinha levantada), preta no <strong>−</strong> (o lado chato). O visor mostra ~1,5V.</div>
+      </div>
+
       <ol>
-        <li>Coloque o seletor em <code class="inline">V⎓</code> (tensão contínua, geralmente o V com linha reta + pontilhada).</li>
-        <li>Encoste a ponta <strong>vermelha</strong> no fio positivo da fonte.</li>
-        <li>Encoste a ponta <strong>preta</strong> no fio negativo (GND).</li>
-        <li>O display deve marcar algo entre <code class="inline">4.9V</code> e <code class="inline">5.2V</code>. Se marcar <code class="inline">7V</code>, sua fonte está errada — não plugue na fita.</li>
+        <li><strong>Ligue o multímetro:</strong> no seu modelo, aperte o botão <code class="inline">ON/OFF</code>. Ele tem desligamento automático depois de um tempo parado — se a tela apagar sozinha, é normal, é só apertar de novo.</li>
+        <li>Pegue uma <strong>pilha AA</strong> (a de controle remoto). Ela tem um lado <strong>+</strong> (a pontinha levantada) e um lado <strong>−</strong> (o lado totalmente chato).</li>
+        <li>Gire a chave pra <strong>V⎓</strong> na faixa <strong>2</strong> (a pilha tem ~1,5V, então a faixa 2 cobre).</li>
+        <li>Segure uma ponta em cada mão (pelo plástico!) e encoste a <strong>vermelha no +</strong> e a <strong>preta no −</strong> ao mesmo tempo.</li>
+        <li>Leia o visor: deve aparecer perto de <code class="inline">1.5</code> (pilha nova) ou <code class="inline">1.2</code>–<code class="inline">1.3</code> (meio gasta). <strong>Pronto — você acabou de medir tensão!</strong> Se aparecer <code class="inline">-1.5</code>, você só inverteu as pontas; sem problema nenhum.</li>
+      </ol>
+      <div class="callout tip">
+        <div class="callout-title">✅ Por que começar pela pilha</div>
+        <p style="margin-bottom:0">Você treina segurar as pontas, ler o visor e entender o sinal de + e − num cenário onde <em>nada</em> pode dar errado. Depois disso, medir a fonte de 5V é <strong>exatamente o mesmo gesto</strong> — só muda o número.</p>
+      </div>
+
+      <h3>Passo 5 · A chave de faixas — seu multímetro é manual</h3>
+      <p>O seu modelo (como a maioria dos modelos de entrada) <strong>não se ajusta sozinho</strong>: você gira a chave do meio pra dizer <em>o que</em> medir <strong>e até qual valor máximo</strong>. As zonas que importam:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Posição na chave</th><th>Mede</th><th>Quando usar</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">V⎓</code> (ou <code class="inline">V⋯</code>)</td><td>Tensão contínua (DC)</td><td>Fonte, bateria, pinos do ESP. <strong>É o que você mais usa.</strong></td></tr>
+            <tr><td><code class="inline">V~</code></td><td>Tensão alternada (AC)</td><td>Tomada da parede. Não usamos no projeto.</td></tr>
+            <tr><td>símbolo <code class="inline">)))</code> / 🔔</td><td>Continuidade (apita)</td><td>Ver se um fio ou jumper está inteiro.</td></tr>
+            <tr><td><code class="inline">Ω</code></td><td>Resistência</td><td>Ler o valor de um resistor (opcional).</td></tr>
+            <tr><td><code class="inline">A⎓</code> / <code class="inline">A~</code></td><td>Corrente</td><td>Avançado — não use agora.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info">
+        <div class="callout-title">🎯 Como escolher a FAIXA (o número) — a parte que confunde todo iniciante</div>
+        <p>Dentro de cada zona há vários números: <code class="inline">200m · 2 · 20 · 200 · 1000</code>. Eles são o <strong>teto</strong> da medição. A regra é simples: <strong>escolha o número logo ACIMA do valor que você espera medir.</strong></p>
+        <p style="margin-bottom:0">Exemplo real com sua fonte de 5V: na zona <code class="inline">V⎓</code>, como 5 está entre 2 e 20, você gira pra <strong>20</strong>. O visor mostra <code class="inline">5.0</code>. <br>• Se escolher <strong>2</strong> (baixo demais), ele "estoura" e mostra <code class="inline">1</code> sozinho. <br>• Se escolher <strong>1000</strong> (alto demais), lê, mas com menos casas de precisão.</p>
+      </div>
+
+      <h3>Passo 6 · Como achar o positivo (+) e o negativo (−) da fonte</h3>
+      <p>"Positivo" e "negativo" são só os dois lados por onde a energia sai da fonte: o <strong>+</strong> é de onde a corrente é empurrada, e o <strong>−</strong> (que é o <strong>GND</strong>) é por onde ela volta. Três formas de identificar, da mais fácil pra mais garantida:</p>
+      <ul class="checklist">
+        <li><strong>Pela cor do fio:</strong> na esmagadora maioria, <strong>vermelho = positivo (+)</strong> e <strong>preto = negativo (− / GND)</strong>.</li>
+        <li><strong>Pela marcação:</strong> fontes e conectores costumam ter <code class="inline">+</code>, <code class="inline">−</code>, <code class="inline">5V</code> e <code class="inline">GND</code> impressos no corpo, na etiqueta ou ao lado do conector.</li>
+        <li><strong>Pelo próprio multímetro (o método à prova de erro):</strong> meça sem saber. Se o número aparecer <strong>positivo</strong> (ex.: <code class="inline">5.0</code>), a ponta vermelha está no <strong>+</strong>. Se aparecer com sinal de menos (ex.: <code class="inline">-5.0</code>), está tudo certo, só trocado: onde está a vermelha é, na verdade, o <strong>−</strong>. Nada quebra por isso.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">💡 O sinal de menos é seu amigo</div>
+        <p style="margin-bottom:0">Esse truque do número negativo é a forma mais confiável de descobrir a polaridade de qualquer coisa — bateria, fonte, pino. Não precisa adivinhar pela cor nem decorar: encosta as duas pontas e lê o sinal.</p>
+      </div>
+
+      <h3>Roteiro completo · medir sua fonte 5V antes de plugar na fita</h3>
+      <ol>
+        <li>Ponta <strong>preta</strong> na entrada <code class="inline">COM</code>; ponta <strong>vermelha</strong> na entrada <code class="inline">VΩ</code>.</li>
+        <li>Gire a chave pra <strong>V⎓</strong>, na faixa <strong>20</strong> (cobre os 5V com folga).</li>
+        <li>Ligue a fonte na tomada. Encoste a ponta <strong>vermelha</strong> no positivo e a <strong>preta</strong> no negativo. (Não sabe qual é qual? Encoste assim mesmo — o Passo 3 explica como o resultado te diz.)</li>
+        <li>Leia o visor:
+          <ul>
+            <li><code class="inline">~5.0</code> → fonte boa e pontas certas. ✓ Pode usar.</li>
+            <li><code class="inline">-5.0</code> → fonte boa, só com as pontas trocadas (a vermelha está no negativo).</li>
+            <li><code class="inline">7</code>, <code class="inline">9</code> ou <code class="inline">12</code> → fonte errada pra fita. <strong>Não plugue.</strong></li>
+            <li><code class="inline">1</code> sozinho na tela → faixa baixa demais; suba a chave pra próxima.</li>
+          </ul>
+        </li>
       </ol>
 
-      <h3>Roteiro: descobrir continuidade</h3>
+      <h3>E se a fonte já vem com plugue (conector "barril")? — o seu caso</h3>
+      <p>A sua fonte não tem fios soltos: ela termina num <strong>plugue redondo de metal</strong> — o famoso <strong>conector barril</strong> (também chamado de "P4"). Parece que não dá pra medir, mas dá: ele tem <strong>dois contatos</strong> escondidos ali.</p>
+      <ul style="color:var(--text-2)">
+        <li>O <strong>pino do meio</strong> (o furinho central, com metal lá dentro) — quase sempre o <strong>positivo (+)</strong>.</li>
+        <li>A <strong>carcaça de fora</strong> (o cilindro de metal em volta) — quase sempre o <strong>negativo (− / GND)</strong>.</li>
+      </ul>
+
+      <div class="diagram">
+        <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" aria-label="Plugue barril da fonte: pino central positivo, anel externo negativo, e onde encostar as pontas">
+          <!-- cabo -->
+          <path d="M470 150 H700" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+          <!-- corpo do plugue -->
+          <rect x="356" y="120" width="120" height="60" rx="6" fill="#2a2a2a" stroke="#555"/>
+          <!-- barril metálico -->
+          <rect x="300" y="132" width="64" height="36" rx="4" fill="#9aa3af"/>
+          <!-- face frontal: anel externo, isolante, pino central -->
+          <circle cx="300" cy="150" r="34" fill="#9aa3af" stroke="#6b7280" stroke-width="2"/>
+          <circle cx="300" cy="150" r="20" fill="#1a1a1a"/>
+          <circle cx="300" cy="150" r="9" fill="#d1d5db"/>
+
+          <!-- ponta vermelha no pino central -->
+          <path d="M300 150 L 182 58" stroke="#ef4444" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="300" cy="150" r="4" fill="#ef4444"/>
+          <text x="150" y="46" text-anchor="middle" fill="#fca5a5" font-family="Inter" font-size="13" font-weight="700">vermelha</text>
+          <text x="150" y="62" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="12">no pino do meio (+)</text>
+
+          <!-- ponta preta no anel externo -->
+          <path d="M274 170 L 168 252" stroke="#1e293b" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="274" cy="170" r="4" fill="#1e293b"/>
+          <text x="150" y="266" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="13" font-weight="700">preta</text>
+          <text x="150" y="282" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="12">no anel de fora (−)</text>
+
+          <!-- legenda do plugue -->
+          <line x1="300" y1="150" x2="540" y2="110" stroke="#64748b" stroke-width="1"/>
+          <text x="548" y="114" text-anchor="start" fill="#a3e635" font-family="Inter" font-size="12" font-weight="700">pino central = +</text>
+          <line x1="330" y1="178" x2="540" y2="196" stroke="#64748b" stroke-width="1"/>
+          <text x="548" y="200" text-anchor="start" fill="#f87171" font-family="Inter" font-size="12" font-weight="700">anel externo = − (GND)</text>
+        </svg>
+        <div class="diagram-caption">O conector barril visto de frente: <strong>pino no meio</strong> (positivo) e <strong>anel de metal em volta</strong> (negativo). É nesses dois pontos que você encosta as pontas.</div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">🏷 A etiqueta da fonte já te diz a polaridade</div>
+        <p>Na sua está escrito <code class="inline">OUTPUT: 5V ⎓ 5A</code> — o símbolo <code class="inline">⎓</code> confirma que é <strong>tensão contínua (DC)</strong>, e 5V é exatamente o que queremos. Do lado tem um <strong>símbolo de polaridade</strong>: um círculo com um ponto no meio, com <code class="inline">+</code> e <code class="inline">−</code>. Como ler: <strong>se a linha do <code class="inline">+</code> chega ao ponto central, o centro é positivo</strong> — é o caso de quase todas as fontes, inclusive a sua.</p>
+      </div>
+
+      <h4>Como medir o plugue barril, passo a passo</h4>
       <ol>
-        <li>Seletor em <code class="inline">⟿</code> (símbolo de "som" — alguns têm ícone de diodo).</li>
-        <li>Encoste as duas pontas uma na outra: deve <strong>apitar</strong>. Se não apita, troca a bateria do multímetro.</li>
-        <li>Agora teste um jumper: ponta de cada lado. Apitou = fio bom. Não apitou = fio rompido.</li>
+        <li>Multímetro em <strong>V⎓</strong>, faixa <strong>20</strong>; preta no <code class="inline">COM</code>, vermelha no <code class="inline">VΩ</code>.</li>
+        <li>Ligue a fonte na tomada e apoie o plugue na mesa.</li>
+        <li>Encoste a <strong>ponta preta no anel de metal de fora</strong> (a carcaça).</li>
+        <li>Com cuidado, encoste a <strong>ponta vermelha no pino do meio</strong> — dá pra enfiar a pontinha no furo central até sentir que tocou o metal.</li>
+        <li>Leia: <code class="inline">~5.0</code> = perfeito, centro é <code class="inline">+</code>. Se der <code class="inline">-5.0</code>, só significa que o centro é <code class="inline">−</code> (a fonte funciona igual; você só inverte na hora de ligar os fios).</li>
+      </ol>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 O jeito mais fácil (e que você vai usar no projeto)</div>
+        <p style="margin-bottom:0">Tocar no pino do meio é meio escorregadio. Compre um <strong>adaptador de barril fêmea com bornes</strong> (procure por <code class="inline">conector P4 fêmea borne</code> ou <code class="inline">DC jack screw terminal</code>): você encaixa a fonte nele e ganha <strong>dois parafusinhos já rotulados <code class="inline">+</code> e <code class="inline">−</code></strong>. Aí fica fácil medir <em>e</em> parafusar os fios da fita LED — tudo sem cortar o plugue original da fonte.</p>
+      </div>
+
+      <h3>Roteiro · testar se um fio está inteiro (continuidade)</h3>
+      <ol>
+        <li>Pontas nas mesmas entradas (<code class="inline">COM</code> e <code class="inline">VΩ</code>).</li>
+        <li>Gire a chave pro símbolo de continuidade (<code class="inline">)))</code> ou ícone de som/diodo).</li>
+        <li>Encoste as duas pontas uma na outra: deve <strong>apitar</strong>. Não apitou? Provavelmente a bateria do multímetro acabou (fica na tampa de trás).</li>
+        <li>Teste um jumper: uma ponta em cada extremidade. Apitou = fio bom. Silêncio = fio rompido por dentro.</li>
       </ol>
 
       <div class="callout tip">
         <div class="callout-title">💡 Truque pra achar o GND</div>
-        <p>Se a placa tem vários pinos chamados GND, qualquer um serve — todos são internamente o mesmo. Use o multímetro em continuidade pra confirmar: encoste em dois pinos GND, tem que apitar.</p>
+        <p>Se a placa tem vários pinos chamados GND, qualquer um serve — todos são o mesmo ponto por dentro. Confirme com a continuidade: encoste uma ponta em cada pino GND, tem que apitar.</p>
       </div>
     </section>
 

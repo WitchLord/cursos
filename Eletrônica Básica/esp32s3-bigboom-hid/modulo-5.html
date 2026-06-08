@@ -113,11 +113,44 @@
           <thead><tr><th>Opção</th><th>Valor</th><th>Por quê</th></tr></thead>
           <tbody>
             <tr><td><strong>Board</strong></td><td>ESP32S3 Dev Module</td><td>Casa com a placa.</td></tr>
-            <tr><td><strong>USB Mode</strong></td><td>Hardware CDC and JTAG</td><td>Modo nativo, permite HID.</td></tr>
-            <tr><td><strong>USB CDC On Boot</strong></td><td>Enabled</td><td>Mantém o monitor serial vivo.</td></tr>
+            <tr><td><strong>USB Mode</strong></td><td><strong>USB-OTG (TinyUSB)</strong></td><td>⚠️ É esse modo que <strong>liga o teclado HID</strong> (via TinyUSB). Com <code class="inline">Hardware CDC and JTAG</code> o HID <strong>não</strong> funciona — esse é o ajuste mais importante da página.</td></tr>
+            <tr><td><strong>USB CDC On Boot</strong></td><td>Enabled</td><td>Mantém o monitor serial vivo (pela USB nativa).</td></tr>
             <tr><td><strong>Upload Mode</strong></td><td>UART0 / Hardware CDC</td><td>Padrão. Funciona pra programar.</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="diagram">
+        <div class="grid-2" style="gap:18px">
+          <svg viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg" aria-label="Menu Tools: USB Mode deve ser USB-OTG (TinyUSB)">
+            <text x="20" y="24" fill="#94a3b8" font-family="JetBrains Mono" font-size="12">Tools → USB Mode</text>
+            <rect x="20" y="40" width="340" height="120" rx="6" fill="#1f2734" stroke="#334155" stroke-width="1.5"/>
+            <rect x="26" y="50" width="328" height="30" rx="4" fill="#0a1120"/>
+            <text x="40" y="70" fill="#64748b" font-family="Inter" font-size="13">Hardware CDC and JTAG</text>
+            <rect x="26" y="86" width="328" height="34" rx="4" fill="rgba(163,230,53,0.14)" stroke="#a3e635" stroke-width="1.5"/>
+            <text x="40" y="108" fill="#a3e635" font-family="Inter" font-size="13" font-weight="700">✓ USB-OTG (TinyUSB)</text>
+            <text x="20" y="186" fill="#cbd5e1" font-family="Inter" font-size="12">Escolha esta — é ela que liga o teclado HID.</text>
+          </svg>
+          <svg viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg" aria-label="Menu Tools: USB CDC On Boot deve ser Enabled">
+            <text x="20" y="24" fill="#94a3b8" font-family="JetBrains Mono" font-size="12">Tools → USB CDC On Boot</text>
+            <rect x="20" y="40" width="340" height="120" rx="6" fill="#1f2734" stroke="#334155" stroke-width="1.5"/>
+            <rect x="26" y="50" width="328" height="30" rx="4" fill="#0a1120"/>
+            <text x="40" y="70" fill="#64748b" font-family="Inter" font-size="13">Disabled</text>
+            <rect x="26" y="86" width="328" height="34" rx="4" fill="rgba(163,230,53,0.14)" stroke="#a3e635" stroke-width="1.5"/>
+            <text x="40" y="108" fill="#a3e635" font-family="Inter" font-size="13" font-weight="700">✓ Enabled</text>
+            <text x="20" y="186" fill="#cbd5e1" font-family="Inter" font-size="12">Enabled mantém o monitor serial vivo no modo TinyUSB.</text>
+          </svg>
+        </div>
+        <div class="diagram-caption">Os dois ajustes do menu <strong>Tools</strong> que precisam ficar exatamente assim. Print real da Arduino IDE 2.3.9 recriado: a opção correta está destacada em verde com o ✓.</div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">🔌 Por qual porta o PC "vê" o teclado?</div>
+        <p>No modo <code class="inline">USB-OTG (TinyUSB)</code>, o teclado HID <em>e</em> o monitor serial saem pela <strong>USB nativa</strong> do ESP32-S3. Na prática:</p>
+        <ul style="margin:0; padding-left:18px; color:var(--text-2)">
+          <li><strong>Pra gravar:</strong> use a porta de sempre (a do chip-ponte, se a sua placa tiver duas USB-C).</li>
+          <li><strong>Pro PC receber o ESPAÇO:</strong> a <strong>porta de USB nativo</strong> precisa estar plugada no PC — é por ela que o "teclado" aparece. Se a sua placa tem <strong>duas</strong> USB-C, deixe as duas plugadas durante o teste; se tem só uma (nativa), é por ela mesma.</li>
+        </ul>
       </div>
 
       <h3>O código</h3>
@@ -227,6 +260,15 @@ void loop() {
 
       <h3>Validação visual extra</h3>
       <p>Abre o <strong>Gerenciador de Dispositivos</strong> do Windows (ou <code class="inline">System Information &gt; USB</code> no macOS). Deve aparecer um <strong>"Teclado HID"</strong> a mais quando você plugar o ESP. Se desplugar, ele some — confirma que o ESP está se anunciando direito.</p>
+
+      <div class="callout warn">
+        <div class="callout-title">🐞 Não funcionou? Os 3 erros mais comuns (testados na prática)</div>
+        <ol style="margin:0; padding-left:18px; color:var(--text-2)">
+          <li><strong>USB Mode ainda em "Hardware CDC and JTAG".</strong> Mudar esse ajuste exige <strong>recompilar e gravar de novo</strong> (Ctrl+U) — ele faz parte do firmware, não basta trocar no menu. Confirme que está em <code class="inline">USB-OTG (TinyUSB)</code> e regrave.</li>
+          <li><strong>Faltou <code class="inline">Serial.begin(115200);</code> no <code class="inline">setup()</code>.</strong> Sem essa linha, nenhum <code class="inline">Serial.println()</code> aparece no monitor — e dá a falsa impressão de que "nada está rodando". O HID até pode funcionar, mas você fica cego sem o print.</li>
+          <li><strong>Monitor serial na porta errada.</strong> No modo TinyUSB, o ESP aparece como uma <strong>porta COM nova</strong> (diferente da que você usou pra gravar). Depois de gravar, vá em <code class="inline">Tools → Port</code> e selecione a COM que surgiu — é por ela que o "Pronto..." e o "APERTADO!" saem. Lembre: <code class="inline">USB CDC On Boot</code> precisa estar <strong>Enabled</strong> pra essa porta existir.</li>
+        </ol>
+      </div>
     </section>
 
     <!-- ========== AULA 5.4 ========== -->
@@ -301,10 +343,12 @@ int passo = 0;
 
 void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Serial.begin(115200);   // sem isso, nenhum Serial.println aparece
   strip.begin();
   strip.setBrightness(120);
   Keyboard.begin();
   USB.begin();
+  Serial.println("Pronto. Apertou = ESPACO no PC.");
 }
 
 void loop() {
@@ -328,6 +372,7 @@ void loop() {
 void onPress() {
   Keyboard.write(' ');     // tecla pro PC
   impactoAte = millis() + 100;   // dispara flash visual
+  Serial.println("APERTADO!");   // confirma no monitor serial
 }
 
 void desenharImpacto() {
@@ -371,7 +416,7 @@ void desenharIdle() {
           <div class="quiz-feedback"></div>
         </div>
 
-        <div class="quiz-q" data-correct="b" data-explain="USB Mode 'Hardware CDC and JTAG' é o que habilita o USB nativo do S3 e permite HID.">
+        <div class="quiz-q" data-correct="a" data-explain="É o USB Mode 'USB-OTG (TinyUSB)' que liga a pilha TinyUSB e habilita o teclado HID. Com 'Hardware CDC and JTAG' o HID não funciona.">
           <p>2. No Arduino IDE, em <strong>Tools → USB Mode</strong>, qual opção liga o modo necessário pra HID?</p>
           <div class="quiz-options">
             <button data-value="a">USB-OTG (TinyUSB)</button>

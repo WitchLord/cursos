@@ -921,3 +921,67 @@ footer .brand { justify-content: center; margin-bottom: 8px; }
   font-size: 13px;
   margin-bottom: 6px;
 }
+
+/* === Galeria de componentes (identificação visual) === */
+.comp-galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.comp-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.comp-card .comp-img {
+  background: linear-gradient(180deg, #0d1426, #0a1120);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+}
+.comp-card .comp-img svg { width: 100%; height: auto; max-height: 96px; }
+.comp-card h5 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-1);
+  font-weight: 700;
+}
+.comp-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* === Chip de referência "→ Módulo X" === */
+.ref-chip {
+  display: inline-block;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--info);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.glossario dt .ref-chip { margin-left: 6px; }
+
+/* === Mini-explicação inline em itens de lista === */
+.li-note {
+  display: block;
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 3px;
+}

@@ -30,7 +30,7 @@
 </nav>
 
 <header class="module-hero container">
-  <div class="pill">MÓDULO 7 · 3 aulas · ~60 min</div>
+  <div class="pill">MÓDULO 7 · 6 aulas · ~90 min</div>
   <h1>Solda, acabamento e montagem final</h1>
   <p>Protoboard é pra aprender; evento não perdoa. Aqui você sai da bancada pra um sistema soldado, organizado e protegido, pronto pra dias seguidos de uso no totem.</p>
 </header>
@@ -40,8 +40,11 @@
   <aside class="toc">
     <h4>Aulas deste módulo</h4>
     <a href="#aula-71">7.1 · Saindo da protoboard</a>
-    <a href="#aula-72">7.2 · Solda básica</a>
-    <a href="#aula-73">7.3 · Caixa e fixação no totem</a>
+    <a href="#aula-72">7.2 · Equipamentos e o ferro</a>
+    <a href="#tecnica">7.3 · A técnica da solda</a>
+    <a href="#dessoldar">7.4 · Como dessoldar</a>
+    <a href="#fios-jumpers">7.5 · Fios e jumpers</a>
+    <a href="#aula-73">7.6 · Caixa e fixação</a>
     <a href="#quiz">Quiz do módulo</a>
   </aside>
 
@@ -129,9 +132,160 @@
 
     <!-- ========== AULA 7.2 ========== -->
     <section class="lesson" id="aula-72">
-      <h2><span class="num">7.2</span> Solda básica</h2>
+      <h2><span class="num">7.2</span> Equipamentos e o ferro de solda</h2>
 
-      <p>Solda boa parece "uma gota brilhante de mercúrio" — lisa, brilhosa, em formato de cone. Solda ruim parece "uma bolinha fosca grudada em cima" — esférica, opaca, frágil. A diferença é técnica simples.</p>
+      <p>Você comprou o kit e bateu aquela dúvida: <em>"e agora, uso isso como?"</em>. Calma — essa aula é o manual de cada peça. Antes de encostar o ferro em qualquer coisa cara (como o ESP), a gente entende a ferramenta e treina num fio velho.</p>
+
+      <h3>O kit de solda — o que é cada coisa</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>⚡ Ferro de solda</h4>
+          <p style="color:var(--text-2)">A "caneta" que esquenta. Ideal: <strong>estação com controle de temperatura</strong> (30–60 W). Ferro de potência fixa também serve pra começar.</p>
+        </div>
+        <div class="card">
+          <h4>🧽 Esponja + palha de bronze</h4>
+          <p style="color:var(--text-2)">Limpam a ponta entre soldas. A esponja vai <em>levemente</em> úmida; a palha de bronze não esfria a ponta (melhor pra estação).</p>
+        </div>
+        <div class="card">
+          <h4>🧵 Estanho 0,8 mm</h4>
+          <p style="color:var(--text-2)">O metal que une, já com <strong>núcleo de fluxo</strong> por dentro. Fio fino (0,6–0,8 mm) dá muito mais controle em eletrônica.</p>
+        </div>
+        <div class="card">
+          <h4>🧪 Fluxo (flux)</h4>
+          <p style="color:var(--text-2)">Limpa o metal e faz o estanho "molhar" e escorrer. O do núcleo já ajuda; um pote/caneta extra salva juntas difíceis.</p>
+        </div>
+        <div class="card">
+          <h4>🩹 Sugador de solda</h4>
+          <p style="color:var(--text-2)">Dessoldador a mola: "aspira" o estanho derretido. Pra <em>remover</em> componente ou desfazer erro. (Aula 7.4.)</p>
+        </div>
+        <div class="card">
+          <h4>🪢 Malha dessoldadora</h4>
+          <p style="color:var(--text-2)">Trança de cobre (wick) que "bebe" o estanho por capilaridade. Limpeza fina e pontes de solda. (Aula 7.4.)</p>
+        </div>
+        <div class="card">
+          <h4>✂️ Alicate de corte + decapador</h4>
+          <p style="color:var(--text-2)">Cortar pernas de componente rente à placa e descascar a ponta dos fios sem ferir os fiozinhos.</p>
+        </div>
+        <div class="card">
+          <h4>🤝 Terceira mão (com lupa)</h4>
+          <p style="color:var(--text-2)">Garras que seguram a peça. Solda exige <strong>duas mãos livres</strong> (ferro + estanho) — a peça não pode estar na sua mão.</p>
+        </div>
+        <div class="card">
+          <h4>🔌 Multímetro</h4>
+          <p style="color:var(--text-2)">No modo continuidade (apito), confere depois se a junta conduz e se não criou curto com a vizinha.</p>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">🥽 Antes de ligar o ferro</div>
+        <p>Local <strong>ventilado</strong> (a fumaça é o fluxo queimando — não respire de perto), uma base resistente ao calor, e cuidado: a ponta passa de <strong>300 °C</strong>. O ferro <em>sempre</em> volta pro suporte, nunca na mesa. Óculos ajudam — respingo de fluxo quente pula.</p>
+      </div>
+
+      <h3>Anatomia do ferro e como segurar</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" aria-label="Como segurar o ferro de solda e alimentar o estanho">
+          <!-- mão / pegada como caneta -->
+          <text x="190" y="28" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="12" font-weight="700">SEGURE COMO UMA CANETA</text>
+          <!-- corpo do ferro -->
+          <rect x="70" y="70" width="150" height="22" rx="11" fill="#243152" stroke="#94a3b8"/>
+          <text x="145" y="62" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">corpo (isolado, pegue aqui)</text>
+          <!-- cabo -->
+          <rect x="220" y="74" width="60" height="14" rx="7" fill="#1e293b"/>
+          <text x="250" y="108" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="9">→ cabo/estação</text>
+          <!-- haste metálica -->
+          <rect x="20" y="76" width="50" height="10" fill="#94a3b8"/>
+          <!-- ponta quente -->
+          <polygon points="0,76 20,76 20,86 6,86" fill="#ef4444"/>
+          <circle cx="8" cy="81" r="4" fill="#fca5a5" opacity="0.7"/>
+          <text x="14" y="62" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="10" font-weight="700">ponta (~330°C)</text>
+
+          <!-- junta sendo soldada -->
+          <g transform="translate(40,150)">
+            <rect x="0" y="40" width="120" height="14" fill="#1a472a" stroke="#a3e635"/>
+            <text x="60" y="34" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">placa (ilha de cobre)</text>
+            <rect x="54" y="10" width="6" height="44" fill="#94a3b8"/>
+            <text x="57" y="6" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9">pino</text>
+            <!-- ponta encostando nos dois -->
+            <polygon points="20,30 38,46 30,52 14,40" fill="#ef4444"/>
+            <text x="20" y="78" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="9">ferro toca pino+ilha</text>
+            <!-- estanho do outro lado -->
+            <line x1="95" y1="0" x2="80" y2="44" stroke="#d1d5db" stroke-width="4"/>
+            <text x="120" y="20" fill="#cbd5e1" font-family="Inter" font-size="9">estanho entra</text>
+            <text x="120" y="33" fill="#94a3b8" font-family="Inter" font-size="9">do lado oposto</text>
+          </g>
+          <text x="520" y="170" fill="#cbd5e1" font-family="Inter" font-size="12" font-weight="700">A regra de ouro:</text>
+          <text x="520" y="192" fill="#cbd5e1" font-family="Inter" font-size="11">o ferro aquece a JUNTA,</text>
+          <text x="520" y="208" fill="#cbd5e1" font-family="Inter" font-size="11">o estanho derrete na JUNTA —</text>
+          <text x="520" y="224" fill="#94a3b8" font-family="Inter" font-size="11">nunca pingue estanho</text>
+          <text x="520" y="240" fill="#94a3b8" font-family="Inter" font-size="11">direto da ponta do ferro.</text>
+        </svg>
+        <div class="diagram-caption">Pegue pelo corpo isolado, como um lápis. A ponta encosta no pino <em>e</em> na ilha ao mesmo tempo; o estanho é alimentado pelo lado oposto ao ferro, derretendo no calor da junta — não na ponta.</div>
+      </div>
+
+      <h3>Temperatura certa</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 760 120" xmlns="http://www.w3.org/2000/svg" aria-label="Faixa de temperatura ideal do ferro">
+          <rect x="40" y="50" width="680" height="20" rx="10" fill="#1e293b"/>
+          <!-- zonas -->
+          <rect x="40" y="50" width="230" height="20" rx="10" fill="#38bdf8" opacity="0.5"/>
+          <rect x="270" y="50" width="190" height="20" fill="#a3e635"/>
+          <rect x="460" y="50" width="260" height="20" rx="10" fill="#ef4444" opacity="0.6"/>
+          <text x="155" y="44" text-anchor="middle" fill="#38bdf8" font-family="Inter" font-size="11">frio demais</text>
+          <text x="365" y="44" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="12" font-weight="700">IDEAL · 320–380 °C</text>
+          <text x="590" y="44" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="11">quente demais</text>
+          <text x="155" y="92" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">não derrete o fluxo, solda fria</text>
+          <text x="365" y="92" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">flui rápido, esfria bem</text>
+          <text x="590" y="92" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">queima fluxo e componente</text>
+        </svg>
+      </div>
+
+      <h3>Estanhar a ponta (o famoso "tinning")</h3>
+      <p><strong>Estanhar a ponta</strong> é cobrir a ponta do ferro com uma fininha camada de estanho. Você faz isso <em>logo que liga</em>, <em>entre soldas</em> e <em>antes de guardar</em>. Não é frescura: a camada de estanho <strong>transfere o calor muito melhor</strong> pra junta (metal nu encosta mal) e <strong>protege a ponta da oxidação</strong> — ponta preta e ressecada para de pegar estanho e vira lixo.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" aria-label="Três passos para estanhar a ponta do ferro">
+          <!-- passo 1 -->
+          <g transform="translate(20,40)">
+            <text x="110" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Limpar</text>
+            <rect x="40" y="60" width="120" height="40" rx="6" fill="#243152" stroke="#94a3b8"/>
+            <text x="100" y="84" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">esponja úmida</text>
+            <polygon points="60,40 80,60 72,66 54,52" fill="#1e293b"/>
+            <text x="110" y="130" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">passa a ponta</text>
+            <text x="110" y="145" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">e tira a sujeira preta</text>
+          </g>
+          <!-- passo 2 -->
+          <g transform="translate(270,40)">
+            <text x="110" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Aplicar estanho</text>
+            <polygon points="60,50 80,70 72,76 54,62" fill="#ef4444"/>
+            <line x1="120" y1="40" x2="78" y2="70" stroke="#d1d5db" stroke-width="4"/>
+            <text x="150" y="55" fill="#cbd5e1" font-family="Inter" font-size="10">encosta o</text>
+            <text x="150" y="69" fill="#cbd5e1" font-family="Inter" font-size="10">estanho na ponta</text>
+            <text x="110" y="130" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">derrete e cobre</text>
+            <text x="110" y="145" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">a ponta quente</text>
+          </g>
+          <!-- passo 3 -->
+          <g transform="translate(520,40)">
+            <text x="110" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Ponta estanhada</text>
+            <polygon points="60,50 80,70 72,76 54,62" fill="#e2e8f0"/>
+            <circle cx="67" cy="64" r="10" fill="#f1f5f9" opacity="0.6"/>
+            <text x="110" y="130" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">prateada e brilhante</text>
+            <text x="110" y="145" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="10" font-weight="700">pronta pra soldar</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Ponta <strong>prateada e brilhante</strong> = saudável. Ponta <strong>preta e fosca</strong> = oxidada, não pega estanho. Se oxidar, limpe com palha de bronze e re-estanhe; em último caso, use um reativador de ponta.</div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Treine no lixo primeiro</div>
+        <p>Antes de tocar no ESP, pegue um pedaço de fio velho, uma placa perfurada de R$ 2 ou as pernas que você cortou e <strong>solde umas 10 juntas de mentira</strong>. Em 10 minutos sua mão pega o ritmo dos "2 segundos" e você não estraga peça boa.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 7.3 (TÉCNICA) ========== -->
+    <section class="lesson" id="tecnica">
+      <h2><span class="num">7.3</span> A técnica da solda — passo a passo</h2>
+
+      <p>Solda boa parece "uma gota brilhante de mercúrio" — lisa, brilhosa, em formato de cone. Solda ruim parece "uma bolinha fosca grudada em cima" — esférica, opaca, frágil. A diferença é técnica simples, e cabe em 4 movimentos.</p>
 
       <div class="diagram">
         <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" aria-label="Quatro passos da solda perfeita">
@@ -202,6 +356,84 @@
         <div class="diagram-caption">A receita: aquecer a <em>junta</em> primeiro (não o estanho!), só depois encostar o estanho do <em>outro lado</em>. O fluxo dentro do estanho ajuda a "molhar" tudo.</div>
       </div>
 
+      <h3>Quanto de estanho usar?</h3>
+      <p>Muito menos do que você imagina. O objetivo é uma <strong>"saia" (fillet) côncava e brilhante</strong> cobrindo o pino e a ilha — não uma bola. Na prática: encosta o estanho por <strong>~1 segundo</strong> e tira. Se virou bolão, foi demais; se o cobre aparece sem brilho, foi pouco.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" aria-label="Pouco, certo e demais de estanho numa junta">
+          <!-- POUCO -->
+          <g transform="translate(40,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">✗ POUCO</text>
+            <rect x="20" y="80" width="140" height="14" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="84" y="40" width="6" height="54" fill="#94a3b8"/>
+            <path d="M 78 94 L 80 84 L 94 84 L 96 94 Z" fill="#cbd5e1" opacity="0.5"/>
+            <text x="90" y="130" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">pino exposto,</text>
+            <text x="90" y="144" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">não cobre a ilha</text>
+          </g>
+          <!-- CERTO -->
+          <g transform="translate(290,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">✓ CERTO</text>
+            <rect x="20" y="80" width="140" height="14" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="84" y="40" width="6" height="54" fill="#94a3b8"/>
+            <path d="M 64 94 Q 87 56 110 94 Z" fill="#e2e8f0"/>
+            <path d="M 70 92 Q 87 66 104 92" fill="none" stroke="#fff" stroke-width="1" opacity="0.5"/>
+            <text x="90" y="130" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">saia (fillet) lisa,</text>
+            <text x="90" y="144" text-anchor="middle" fill="#cbd5e1" font-family="Inter" font-size="10">cone brilhante</text>
+          </g>
+          <!-- DEMAIS -->
+          <g transform="translate(540,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11" font-weight="700">✗ DEMAIS</text>
+            <rect x="20" y="80" width="140" height="14" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="84" y="40" width="6" height="54" fill="#94a3b8"/>
+            <circle cx="87" cy="76" r="20" fill="#cbd5e1"/>
+            <text x="90" y="130" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">bola que esconde o pino,</text>
+            <text x="90" y="144" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">risco de ponte</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Mire no do meio: uma <strong>saia côncava</strong> em que ainda dá pra adivinhar o contorno do pino por baixo. Bola redonda esconde defeito e encosta na junta vizinha.</div>
+      </div>
+
+      <h3>Galeria — reconheça sua solda</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" aria-label="Tipos de solda: boa, fria, ponte e insuficiente">
+          <!-- BOA -->
+          <g transform="translate(20,40)">
+            <text x="80" y="0" text-anchor="middle" fill="#a3e635" font-family="Inter" font-size="10" font-weight="700">✓ BOA</text>
+            <rect x="20" y="80" width="120" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="76" y="46" width="5" height="46" fill="#94a3b8"/>
+            <path d="M 58 92 Q 78 58 98 92 Z" fill="#e2e8f0"/>
+            <text x="80" y="118" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9">cone liso, brilhante</text>
+          </g>
+          <!-- FRIA -->
+          <g transform="translate(200,40)">
+            <text x="80" y="0" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="10" font-weight="700">✗ FRIA</text>
+            <rect x="20" y="80" width="120" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="76" y="46" width="5" height="46" fill="#94a3b8"/>
+            <circle cx="78" cy="78" r="15" fill="#94a3b8" opacity="0.6"/>
+            <path d="M 64 70 L 92 88" stroke="#475569" stroke-width="1"/>
+            <text x="80" y="118" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9">fosca, bola, rachada</text>
+          </g>
+          <!-- PONTE -->
+          <g transform="translate(380,40)">
+            <text x="80" y="0" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="10" font-weight="700">✗ PONTE</text>
+            <rect x="20" y="80" width="120" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="56" y="46" width="5" height="46" fill="#94a3b8"/>
+            <rect x="96" y="46" width="5" height="46" fill="#94a3b8"/>
+            <path d="M 48 78 Q 78 64 110 78 L 110 86 Q 78 74 48 86 Z" fill="#cbd5e1"/>
+            <text x="80" y="118" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9">curto entre 2 ilhas</text>
+          </g>
+          <!-- INSUFICIENTE -->
+          <g transform="translate(560,40)">
+            <text x="80" y="0" text-anchor="middle" fill="#ef4444" font-family="Inter" font-size="10" font-weight="700">✗ POUCA</text>
+            <rect x="20" y="80" width="120" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="76" y="46" width="5" height="46" fill="#94a3b8"/>
+            <path d="M 72 92 L 74 86 L 84 86 L 86 92 Z" fill="#cbd5e1" opacity="0.5"/>
+            <text x="80" y="118" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="9">não molhou a ilha</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Só a primeira presta. <strong>Fria</strong>: refaça aquecendo bem a junta. <strong>Ponte</strong>: tire o excesso com malha (aula 7.4). <strong>Pouca</strong>: reaqueça e adicione um tiquinho de estanho.</div>
+      </div>
+
       <h3>Dicas que mudam tudo</h3>
       <ul class="checklist">
         <li><strong>Ferro entre 320 °C e 380 °C</strong> pra trabalho em eletrônica. Frio demais não derrete o fluxo, quente demais queima o componente.</li>
@@ -226,9 +458,153 @@
       </ol>
     </section>
 
-    <!-- ========== AULA 7.3 ========== -->
+    <!-- ========== AULA 7.4 (DESSOLDAR) ========== -->
+    <section class="lesson" id="dessoldar">
+      <h2><span class="num">7.4</span> Como dessoldar (desfazer erro)</h2>
+
+      <p>Vai acontecer: você solda o componente torto, inverte a polaridade do capacitor, ou faz uma ponte sem querer. Dessoldar é <strong>derreter a solda velha e tirá-la</strong> pra liberar a peça. Duas ferramentas fazem isso — e a malha e o sugador se completam.</p>
+
+      <div class="callout tip">
+        <div class="callout-title">★ Truque que sempre ajuda</div>
+        <p>Antes de tentar remover, <strong>adicione estanho fresco</strong> (com fluxo) por cima da junta velha. Parece contraintuitivo, mas o fluxo novo "reativa" a solda velha e ela derrete e sai muito mais fácil.</p>
+      </div>
+
+      <h3>Método 1 — Sugador de solda (a mola)</h3>
+      <p>É um cilindro com mola. Você "arma", derrete a junta e <strong>dispara pra aspirar</strong> o estanho derretido. Bom pra furos de placa perfurada e pinos de soquete.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" aria-label="Dessoldar com sugador a mola em três passos">
+          <!-- 1 armar -->
+          <g transform="translate(20,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Armar</text>
+            <rect x="50" y="40" width="100" height="22" rx="6" fill="#243152" stroke="#94a3b8"/>
+            <rect x="150" y="44" width="34" height="14" rx="3" fill="#1e293b"/>
+            <text x="100" y="92" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">empurra o êmbolo</text>
+            <text x="100" y="107" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">até travar (clique)</text>
+          </g>
+          <!-- 2 aquecer -->
+          <g transform="translate(280,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Aquecer a junta</text>
+            <rect x="20" y="70" width="160" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <circle cx="100" cy="68" r="12" fill="#cbd5e1"/>
+            <polygon points="60,40 78,58 70,64 52,52" fill="#ef4444"/>
+            <text x="100" y="107" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">ferro derrete a solda</text>
+          </g>
+          <!-- 3 sugar -->
+          <g transform="translate(540,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Encostar e disparar</text>
+            <rect x="20" y="70" width="160" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="86" y="30" width="28" height="34" rx="4" fill="#243152" stroke="#94a3b8"/>
+            <text x="100" y="55" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="14">▲</text>
+            <text x="100" y="107" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">aperta o botão: SUGA</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Aquece <em>e</em> mantém o ferro até a solda ficar líquida; só então tira o ferro e, no mesmo segundo, encosta o sugador e dispara. Repita se sobrar estanho. Esvazie o sugador batendo o êmbolo.</div>
+      </div>
+
+      <h3>Método 2 — Malha dessoldadora (wick)</h3>
+      <p>Trança de cobre fininha. Encostada na junta com o ferro por cima, ela <strong>bebe o estanho por capilaridade</strong>. Imbatível pra <strong>desfazer pontes</strong> e limpar sobra fina entre pinos.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" aria-label="Dessoldar com malha de cobre em três passos">
+          <!-- 1 -->
+          <g transform="translate(20,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Malha sobre a junta</text>
+            <rect x="20" y="74" width="160" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <circle cx="100" cy="72" r="11" fill="#cbd5e1"/>
+            <rect x="60" y="60" width="80" height="8" rx="4" fill="#b45309"/>
+            <text x="100" y="108" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">cobre encosta no estanho</text>
+          </g>
+          <!-- 2 -->
+          <g transform="translate(280,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Ferro por cima</text>
+            <rect x="20" y="74" width="160" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="60" y="60" width="80" height="8" rx="4" fill="#b45309"/>
+            <polygon points="78,30 96,48 88,54 70,42" fill="#ef4444"/>
+            <text x="100" y="108" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">aquece malha + junta</text>
+          </g>
+          <!-- 3 -->
+          <g transform="translate(540,40)">
+            <text x="100" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Estanho sobe</text>
+            <rect x="20" y="74" width="160" height="12" fill="#1a472a" stroke="#a3e635"/>
+            <rect x="60" y="58" width="80" height="8" rx="4" fill="#cbd5e1"/>
+            <path d="M 100 66 L 100 72" stroke="#94a3b8" stroke-width="6"/>
+            <text x="100" y="108" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">malha bebe o estanho</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Tire a malha <strong>junto</strong> com o ferro (se esfriar, ela cola na placa). Corte fora o trecho de malha que ficou prateado — a parte limpa de cobre é a que suga.</div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠ Não force o componente quente</div>
+        <p>Puxar pino com a solda meio dura <strong>arranca a ilha de cobre da placa</strong> (e aí a placa morre ali). Só mova a peça quando o estanho estiver de fato líquido, ou com a junta já limpa pelo sugador/malha. Calor por muito tempo também descola a ilha — trabalhe em pulsos.</p>
+      </div>
+    </section>
+
+    <!-- ========== AULA 7.5 (FIOS E JUMPERS) ========== -->
+    <section class="lesson" id="fios-jumpers">
+      <h2><span class="num">7.5</span> Soldando fios e jumpers</h2>
+
+      <p>"Posso soldar a ponta do jumper direto?" — a pergunta clássica. <strong>Pode, mas não do jeito que vem.</strong> O jumper Dupont tem um pino metálico cromado e uma capinha plástica; o cromado pega estanho mal e o plástico derrete. O caminho certo é sacrificar a ponta e soldar o <em>fio</em>.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" aria-label="Quatro passos para soldar a ponta de um jumper">
+          <!-- 1 cortar -->
+          <g transform="translate(10,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">1. Cortar o conector</text>
+            <line x1="20" y1="70" x2="120" y2="70" stroke="#fbbf24" stroke-width="6"/>
+            <rect x="120" y="62" width="24" height="16" rx="3" fill="#64748b"/>
+            <line x1="116" y1="50" x2="116" y2="90" stroke="#ef4444" stroke-width="2"/>
+            <text x="90" y="110" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">fora capinha + pino</text>
+          </g>
+          <!-- 2 descascar -->
+          <g transform="translate(200,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">2. Descascar ~5 mm</text>
+            <line x1="20" y1="70" x2="110" y2="70" stroke="#fbbf24" stroke-width="6"/>
+            <g stroke="#cbd5e1" stroke-width="1.5">
+              <line x1="110" y1="68" x2="150" y2="66"/>
+              <line x1="110" y1="70" x2="150" y2="70"/>
+              <line x1="110" y1="72" x2="150" y2="74"/>
+            </g>
+            <text x="90" y="110" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">fiozinhos à mostra</text>
+          </g>
+          <!-- 3 estanhar -->
+          <g transform="translate(390,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">3. Estanhar o fio</text>
+            <line x1="20" y1="70" x2="110" y2="70" stroke="#fbbf24" stroke-width="6"/>
+            <rect x="110" y="65" width="40" height="10" rx="5" fill="#e2e8f0"/>
+            <polygon points="120,40 138,58 130,64 112,52" fill="#ef4444"/>
+            <text x="90" y="110" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">vira 1 ponta sólida</text>
+          </g>
+          <!-- 4 soldar -->
+          <g transform="translate(580,40)">
+            <text x="90" y="0" text-anchor="middle" fill="#a3e635" font-family="JetBrains Mono" font-size="11" font-weight="700">4. Soldar no terminal</text>
+            <line x1="20" y1="70" x2="90" y2="70" stroke="#fbbf24" stroke-width="6"/>
+            <rect x="90" y="60" width="30" height="20" rx="3" fill="#1a472a" stroke="#a3e635"/>
+            <path d="M 86 80 Q 100 64 116 80 Z" fill="#e2e8f0"/>
+            <text x="90" y="110" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="10">pad/terminal do botão</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">Cortar → descascar → <strong>estanhar o fio</strong> → soldar. Estanhar o fio é molhar os fiozinhos com um fino de estanho pra virarem uma ponta única e firme — sem isso, o fio multifilar se abre e dá mau contato.</div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">🔥 Termo-retrátil ANTES da segunda ponta</div>
+        <p>O erro nº 1 de iniciante: soldar as duas pontas e <em>depois</em> lembrar do tubinho. Enfie o termo-retrátil no fio <strong>antes</strong> de fechar a segunda solda, deixe-o longe do calor, e só depois deslize sobre a junta e aqueça (soprador ou isqueiro a distância).</p>
+      </div>
+
+      <h3>E o botão arcade?</h3>
+      <p>A maioria dos botões arcade usa <strong>terminais faston (espada)</strong>. Aí você tem duas opções:</p>
+      <ul class="checklist">
+        <li><strong>Sem solda:</strong> use um <strong>conector faston fêmea</strong> crimpado no fio — encaixa pressionando. Mais rápido de trocar no evento.</li>
+        <li><strong>Com solda:</strong> estanha o fio e solda direto no olhal/terminal do botão. Mais permanente.</li>
+      </ul>
+      <p>Para o microswitch do botão, normalmente são 2 terminais usados (COM e NO — comum e normalmente aberto). É o mesmo par do Módulo 3.</p>
+    </section>
+
+    <!-- ========== AULA 7.6 (CAIXA) ========== -->
     <section class="lesson" id="aula-73">
-      <h2><span class="num">7.3</span> Caixa, fixação e alívio de tração</h2>
+      <h2><span class="num">7.6</span> Caixa, fixação e alívio de tração</h2>
 
       <p>A placa soldada precisa de um lar. Dentro do totem ela enfrenta vibração, calor, dedinhos curiosos e tração no cabo USB. Vamos protegê-la.</p>
 
@@ -348,6 +724,26 @@
             <button data-value="a">Sem ele, qualquer puxão no cabo arranca o conector USB e queima o ESP.</button>
             <button data-value="b">Pra fazer o cabo ficar bonito.</button>
             <button data-value="c">Pra reduzir ruído elétrico.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="b" data-explain="Estanhar = cobrir a ponta com uma fina camada de estanho. Transfere calor melhor e protege a ponta da oxidação.">
+          <p>4. O que é "estanhar a ponta" do ferro e por que fazer?</p>
+          <div class="quiz-options">
+            <button data-value="a">Afiar a ponta numa lixa pra ela furar melhor.</button>
+            <button data-value="b">Cobrir a ponta com uma fina camada de estanho — transfere calor melhor e evita oxidação.</button>
+            <button data-value="c">Esfriar a ponta na água antes de cada solda.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-q" data-correct="c" data-explain="A malha de cobre bebe o estanho derretido por capilaridade — ideal pra desfazer pontes e limpar sobra fina.">
+          <p>5. Você fez uma ponte de solda entre dois pinos. Qual a melhor ferramenta pra limpar?</p>
+          <div class="quiz-options">
+            <button data-value="a">Mais estanho por cima pra "cobrir" a ponte.</button>
+            <button data-value="b">Soprar forte até o estanho cair.</button>
+            <button data-value="c">Malha dessoldadora encostada na ponte, com o ferro por cima.</button>
           </div>
           <div class="quiz-feedback"></div>
         </div>

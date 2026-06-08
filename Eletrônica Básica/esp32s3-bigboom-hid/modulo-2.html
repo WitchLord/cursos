@@ -41,6 +41,8 @@
     <h4>Aulas deste módulo</h4>
     <a href="#aula-21">2.1 · Instalando Arduino IDE</a>
     <a href="#aula-22">2.2 · Primeiro upload</a>
+    <a href="#troubleshooting">🔧 Placa não reconhecida?</a>
+    <a href="#upload-falha">⛔ Upload falha (Failed to connect)?</a>
     <a href="#aula-23">2.3 · Monitor serial</a>
     <a href="#quiz">Quiz do módulo</a>
   </aside>
@@ -69,7 +71,7 @@
         <li>No campo <strong>Additional Boards Manager URLs</strong>, cole:</li>
       </ol>
 
-      <div class="code-block">
+      <div class="code-block" data-nohl>
         <div class="code-head"><span>URL · Gerenciador de placas</span></div>
         <pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre>
       </div>
@@ -86,17 +88,37 @@
         <p>O suporte a <strong>USB HID nativo</strong> do ESP32-S3 (que vamos usar no Módulo 5) só funciona direito a partir do core 3.x. Em versões 2.x, você teria que usar bibliotecas extras e é mais chato.</p>
       </div>
 
-      <h3>Passo 3 · Driver USB (Windows)</h3>
-      <p>O ESP32-S3 com USB nativo geralmente é reconhecido sem driver. Mas se ao plugar a placa não aparece no <strong>Gerenciador de Dispositivos</strong>, instale o driver <code class="inline">CP210x</code> da Silicon Labs (ou <code class="inline">CH340</code> dependendo do clone). É comum.</p>
+      <h3>Passo 3 · Cabo e driver USB (Windows) — leia antes de plugar</h3>
+      <p>Pro Windows <strong>enxergar</strong> a placa (e não só alimentá-la), duas coisas precisam estar certas: o <strong>cabo</strong> e o <strong>driver</strong>. Errar uma das duas é a causa nº 1 de "a placa acende mas o PC não vê".</p>
+      <ul class="checklist">
+        <li><strong>Cabo de DADOS, não "só de carga".</strong> Cabo que só carrega celular não tem os fios de dados — a placa liga e pisca, mas o PC nunca a reconhece. Na dúvida, use o cabo que veio com um celular ou HD externo (esses costumam ser de dados).</li>
+        <li><strong>Driver da "ponte" USB-serial.</strong> Muitas placas ESP32-S3 têm um chip que traduz o USB pro PC. Dependendo do modelo, o Windows precisa do driver dele:
+          <ul>
+            <li><code class="inline">CP210x</code> (Silicon Labs) — o mais comum.</li>
+            <li><code class="inline">CH340</code> / <code class="inline">CH343</code> (WCH) — comum em placas mais baratas e clones.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Como saber qual driver? Olhe o <strong>chip retangular perto da entrada USB</strong> da placa — costuma ter o nome impresso (<code class="inline">CP2102</code>, <code class="inline">CH340</code>…). Ou descubra pelo Gerenciador de Dispositivos (a aula 2.2 tem o passo a passo).</p>
+      <div class="callout info">
+        <div class="callout-title">ℹ️ Placas com USB "nativo" (sem chip-ponte)</div>
+        <p style="margin-bottom:0">Alguns ESP32-S3 ligam direto pelo USB do próprio chip e o Windows reconhece <strong>sem driver</strong>, como <code class="inline">USB Serial Device</code> ou <code class="inline">USB JTAG/serial debug unit</code>. Se for o seu caso, talvez não precise instalar nada — mas o <strong>cabo de dados continua obrigatório</strong>, e pode ser preciso ativar o <code class="inline">USB CDC On Boot</code> (a aula 2.2 explica).</p>
+      </div>
     </section>
 
     <!-- ========== AULA 2.2 ========== -->
     <section class="lesson" id="aula-22">
       <h2><span class="num">2.2</span> Primeiro upload</h2>
 
-      <p>Vamos enviar o programa mais clássico do mundo Arduino: o <strong>Blink</strong>. Ele faz o LED da placa piscar. Se isso funcionar, a comunicação está saudável e podemos seguir.</p>
+      <p>Vamos enviar o programa mais clássico do mundo Arduino: o <strong>Blink</strong>, que faz piscar um <strong>LED que já vem soldado na própria placa</strong>. Se ele piscar, é a prova de que o computador conversa com o ESP32 — e aí podemos seguir.</p>
 
-      <h3>Conhecendo a placa</h3>
+      <div class="callout info">
+        <div class="callout-title">🧩 Neste módulo: zero fios</div>
+        <p style="margin-bottom:0">Aqui você <strong>só pluga a placa no cabo USB</strong> — nada de protoboard, jumpers ou componentes ainda. A montagem física (botão, fita LED, ligações na protoboard) começa só no <strong>Módulo 3</strong>, e <strong>cada conexão será explicada uma por uma</strong> antes de você fazer. Por enquanto, é a placa sozinha no USB.</p>
+      </div>
+
+      <h3>Conhecendo a placa, parte por parte</h3>
+      <p>O que você tem na mão é uma <strong>placa de desenvolvimento</strong> (em inglês, <em>DevKit</em>): ela já traz o chip ESP32-S3, a entrada USB, um LED e os botões <strong>tudo pronto e soldado</strong> — foi feita justamente pra você testar sem precisar montar nada. Antes de usá-la, vamos conhecer cada parte:</p>
       <div class="diagram">
         <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="ESP32-S3 DevKit com componentes principais">
           <!-- PCB -->
@@ -175,38 +197,54 @@
             </text>
           </g>
         </svg>
-        <div class="diagram-caption">Visão simplificada do ESP32-S3 DevKit. Os números exatos de pinos variam por fabricante — sempre confira a serigrafia da sua placa.</div>
+        <div class="diagram-caption">Visão simplificada do ESP32-S3 DevKit. Os números exatos de pinos variam por fabricante — sempre confira a serigrafia (os textos impressos) da sua placa.</div>
+      </div>
+
+      <ul style="color:var(--text-2)">
+        <li><strong>Entrada USB-C:</strong> é por onde você programa a placa <em>e</em> a alimenta — o PC já fornece os 5V que ela precisa pra ligar.</li>
+        <li><strong>Módulo metálico (WROOM):</strong> o "cérebro". O chip ESP32-S3 de verdade fica dentro dessa caixinha de metal.</li>
+        <li><strong>LED RGB embutido (GPIO 48):</strong> um LED minúsculo <strong>já soldado na placa</strong>. É ele que vai piscar no teste — você não liga nada pra isso acontecer.</li>
+        <li><strong>Botões BOOT e RESET:</strong> o BOOT ajuda a colocar a placa em modo de gravação; o RESET reinicia ela.</li>
+        <li><strong>Pinos nas laterais (GPIO, 5V, 3V3, GND):</strong> são os furinhos numerados que, <em>mais pra frente</em>, vão receber os fios do botão e da fita LED. A gente começa a usá-los no Módulo 3 — e cada um será apresentado antes. <span class="ref-chip">→ Módulo 3</span></li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-title">🔤 O que é "serigrafia"?</div>
+        <p style="margin-bottom:0">É o nome dos textinhos brancos impressos na placa (<code class="inline">3V3</code>, <code class="inline">GND</code>, <code class="inline">G4</code>, <code class="inline">5V</code>…). Eles são o "mapa" da placa: dizem o nome de cada pino. Quando o curso mandar usar o "GPIO 4", é só achar o pino com <code class="inline">4</code> (ou <code class="inline">G4</code>) escrito ao lado.</p>
       </div>
 
       <h3>O código Blink — versão ESP32-S3</h3>
-      <p>A maioria dos ESP32-S3 DevKit tem um <strong>LED RGB endereçável</strong> (não um LED simples). Vamos usar o LED interno simulado pelo onboard:</p>
+      <p>Esse programinha apenas <strong>acende e apaga o LED que já está na placa</strong>, sem nenhum fio. Repare: "ligar o LED" aqui quer dizer <em>acender</em> — não é conectar nada.</p>
+      <p>O LED embutido da maioria dos ESP32-S3 é um <strong>RGB endereçável</strong> (no <code class="inline">GPIO 48</code>). Pra acender esse tipo de LED, <strong>não</strong> se usa <code class="inline">digitalWrite</code> — e sim <code class="inline">rgbLedWrite(pino, vermelho, verde, azul)</code>, uma função que já vem no core 3.x e fala o "idioma" desse LED. O código abaixo já está pronto:</p>
 
       <div class="code-block">
         <div class="code-head"><span>blink_esp32s3.ino</span></div>
-<pre><code>// Pisca o LED interno do ESP32-S3
-// Em placas com LED simples, é só ligar/desligar.
+<pre><code>// Pisca o LED RGB que já vem soldado no ESP32-S3
 
-#define LED_PIN 48  // verifique a serigrafia da sua placa
+#define LED_PIN 48   // confira na serigrafia: o LED RGB costuma ser o GPIO 48
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  Serial.begin(115200);
+  Serial.begin(115200);   // abre o canal de texto com o PC (115200 = velocidade)
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH);
+  rgbLedWrite(LED_PIN, 0, 40, 0);   // acende em verde suave (R=0, G=40, B=0)
   Serial.println("LED ligado");
-  delay(500);
+  delay(500);                        // espera meio segundo
 
-  digitalWrite(LED_PIN, LOW);
+  rgbLedWrite(LED_PIN, 0, 0, 0);    // apaga (todas as cores em 0)
   Serial.println("LED apagado");
   delay(500);
 }</code></pre>
       </div>
 
+      <div class="callout info">
+        <div class="callout-title">💡 E se a sua placa tiver um LED comum (não RGB)?</div>
+        <p style="margin-bottom:0">Algumas placas têm um LED simples em vez do RGB. Se o seu <em>não</em> acender com <code class="inline">rgbLedWrite</code>, troque as duas linhas do <code class="inline">rgbLedWrite</code> por <code class="inline">digitalWrite(LED_PIN, HIGH);</code> (acende) e <code class="inline">digitalWrite(LED_PIN, LOW);</code> (apaga), e adicione <code class="inline">pinMode(LED_PIN, OUTPUT);</code> dentro do <code class="inline">setup()</code>. De qualquer jeito, quem <strong>confirma</strong> que deu certo é o texto no monitor serial — não o LED.</p>
+      </div>
+
       <h3>Como mandar pra placa</h3>
       <ol>
-        <li><strong>Plugue o ESP32-S3</strong> no PC com cabo USB-C de dados.</li>
+        <li><strong>Plugue o ESP32-S3</strong> no PC com o cabo USB-C de dados. <em>(Essa é a única ligação física deste módulo — nada de protoboard ou fios ainda.)</em></li>
         <li>No Arduino IDE: <strong>Tools → Board → esp32 → ESP32S3 Dev Module</strong>.</li>
         <li><strong>Tools → Port</strong> → escolha a porta que apareceu (no Windows é tipo <code class="inline">COM4</code>, no macOS é <code class="inline">/dev/cu.usbmodem...</code>).</li>
         <li>Em <strong>Tools → USB CDC On Boot</strong>: <code class="inline">Enabled</code> (deixa o monitor serial funcionar pelo mesmo USB).</li>
@@ -220,7 +258,96 @@ void loop() {
 
       <div class="callout info">
         <div class="callout-title">🟢 Deu certo?</div>
-        <p>O LED da placa começa a piscar a cada 500 ms e no monitor serial aparece <code class="inline">LED ligado / LED apagado</code> alternando. Esse é o seu primeiro "olá mundo" no ESP32.</p>
+        <p>Dois sinais: <strong>(1)</strong> o LED RGB da placa pisca em <strong>verde</strong> a cada 500 ms; e <strong>(2)</strong> no monitor serial aparece <code class="inline">LED ligado / LED apagado</code> alternando. O <strong>monitor serial é o que confirma de verdade</strong> (abra ele seguindo a aula 2.3). Esse é o seu primeiro "olá mundo" no ESP32. 🎉</p>
+      </div>
+
+      <h3 id="troubleshooting">🔧 A placa pisca, mas o Windows não reconhece? (solução de problemas)</h3>
+      <p>Sintoma clássico: a placa está <strong>acesa ou piscando</strong> (ou seja, tem energia e está rodando código), mas <strong>não aparece nenhuma porta</strong> em <strong>Tools → Port</strong> nem no Gerenciador de Dispositivos. Relaxa — quase sempre é uma destas causas. Faça <strong>na ordem</strong>, porque estão da mais comum pra menos:</p>
+
+      <ol>
+        <li><strong>Troque o cabo por um de DADOS.</strong> É a causa nº 1. A placa pisca só com a energia de um cabo "de carga", mas sem os fios de dados o PC nunca a vê. Teste com outro cabo (o de um celular ou HD externo). <em>Se ao trocar o cabo o Windows fizer aquele "blim" de dispositivo conectado, era exatamente isso.</em></li>
+        <li><strong>Tente a outra entrada USB da placa.</strong> Muitos ESP32-S3 têm <strong>duas portas USB-C</strong>: uma marcada <code class="inline">USB</code> (do chip) e outra <code class="inline">UART</code> ou <code class="inline">COM</code> (do chip-ponte). Se numa não aparece, plugue na outra.</li>
+        <li><strong>Abra o Gerenciador de Dispositivos</strong> (tecla Windows → digite "Gerenciador de Dispositivos" → Enter). Pluge e desplugue a placa olhando o que muda — o nome que aparece (ou some) entrega a causa exata:</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>O que aparece ao plugar</th><th>O que significa</th><th>O que fazer</th></tr></thead>
+          <tbody>
+            <tr><td>Nada muda na lista</td><td>Cabo "de carga" ou porta morta</td><td>Volte aos passos 1 e 2.</td></tr>
+            <tr><td><code class="inline">Dispositivo desconhecido</code> ou ⚠️ triângulo amarelo</td><td>Falta o driver da ponte USB-serial</td><td>Instale o <code class="inline">CP210x</code> ou <code class="inline">CH340</code> (passo 4).</td></tr>
+            <tr><td><code class="inline">USB JTAG/serial debug unit</code></td><td>É a USB nativa do ESP32-S3 (sem porta COM ainda)</td><td>Ative o <code class="inline">USB CDC On Boot</code> (passo 5).</td></tr>
+            <tr><td><code class="inline">USB Serial Device (COMx)</code> ou <code class="inline">CP210x... (COMx)</code></td><td>Tá funcionando! 🎉</td><td>Só selecionar essa porta em <strong>Tools → Port</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol start="4">
+        <li><strong>Instale o driver certo</strong> (se apareceu "desconhecido" ou triângulo amarelo):
+          <ul>
+            <li><strong>CP210x:</strong> procure por <code class="inline">CP210x universal windows driver Silicon Labs</code>, baixe, descompacte e instale.</li>
+            <li><strong>CH340 / CH343:</strong> procure por <code class="inline">CH340 driver windows WCH</code>, baixe e rode o instalador.</li>
+          </ul>
+          Reinicie o Arduino IDE depois de instalar.
+        </li>
+        <li><strong>Ative o <code class="inline">USB CDC On Boot</code></strong> (se aparece "USB JTAG/serial debug unit" mas nenhuma porta COM): vá em <strong>Tools → USB CDC On Boot → Enabled</strong> e regrave o Blink. Isso faz a placa "criar" a porta serial ao ligar — sem isso, o ESP32-S3 roda o código mas não se apresenta como porta pro Windows.</li>
+        <li><strong>Force o modo de gravação</strong> se travar no <code class="inline">Connecting....</code>: segure o <strong>BOOT</strong>, clique <strong>RESET</strong> uma vez, espere 1 segundo e solte o BOOT. Tente o upload de novo.</li>
+        <li><strong>Detalhes que salvam:</strong> plugue direto numa porta USB do PC (sem hub USB no meio); em desktop, prefira as portas <strong>traseiras</strong>; evite adaptadores e extensões de cabo.</li>
+      </ol>
+
+      <div class="callout warn">
+        <div class="callout-title">🩺 A pista de ouro</div>
+        <p style="margin-bottom:0">Antes de sair instalando driver à toa, sempre olhe o <strong>Gerenciador de Dispositivos</strong> plugando/desplugando a placa. O nome que aparece (ou some) diz <em>exatamente</em> qual dos passos acima resolve o seu caso — assim você não chuta.</p>
+      </div>
+
+      <h3 id="upload-falha">⛔ A placa aparece (COMx), mas o upload falha ("Failed to connect")</h3>
+      <p>Esse é um problema <strong>diferente</strong> do anterior: aqui a porta já aparece (ex.: <code class="inline">COM5</code>) e o código <strong>compila normalmente</strong>, mas na hora de gravar ele trava em <code class="inline">Connecting......</code> e solta um destes erros:</p>
+      <ul style="color:var(--text-2)">
+        <li><code class="inline">Failed to connect to ESP32-S3: Invalid head of packet (0x1B): Possible serial noise or corruption</code></li>
+        <li><code class="inline">Failed to connect ... No serial data received</code></li>
+        <li><code class="inline">A fatal error occurred: ... Connecting....</code> (e fica só nos pontinhos até desistir)</li>
+      </ul>
+      <p>A tradução é: a placa <strong>não entrou em modo de gravação sozinha</strong>. O ESP32-S3 às vezes precisa de uma "mãozinha manual" pros botões. <strong>Esse passo resolve quase sempre:</strong></p>
+
+      <div class="callout warn">
+        <div class="callout-title">🔘 Entrar no modo de gravação na mão</div>
+        <ol style="margin:0; padding-left:18px">
+          <li><strong>Segure</strong> o botão <code class="inline">BOOT</code> (em algumas placas vem como <code class="inline">IO0</code>) e <strong>não solte ainda</strong>.</li>
+          <li>Com o BOOT pressionado, dê <strong>um toque</strong> no <code class="inline">RESET</code> (pode estar marcado como <code class="inline">EN</code> ou <code class="inline">RST</code>) e solte o RESET.</li>
+          <li><strong>Agora solte o BOOT.</strong> Pronto: a placa está parada, esperando a gravação.</li>
+          <li>Clique em <strong>Upload</strong> (a seta →) no Arduino IDE.</li>
+          <li>Quando terminar (aparece <code class="inline">Hard resetting...</code>), dê um toque no <code class="inline">RESET</code> pra a placa rodar o novo programa.</li>
+        </ol>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">⚠️ A porta pode mudar ao entrar em modo de gravação</div>
+        <p style="margin-bottom:0">Em placas com USB nativo, ao entrar no modo de gravação a placa "re-aparece" pro Windows como outro dispositivo — e o número da porta pode mudar (ex.: <code class="inline">COM5</code> vira <code class="inline">COM7</code>). Se o upload reclamar da porta, volte em <strong>Tools → Port</strong> e selecione a que estiver listada <em>com a placa já em modo de gravação</em>.</p>
+      </div>
+
+      <p>Se mesmo assim insistir em falhar, tente na ordem:</p>
+      <ol>
+        <li><strong>Feche o Monitor Serial</strong> antes de gravar. Se ele estiver aberto segurando a porta (e o Blink fica imprimindo texto), isso vira o tal <strong>"ruído"</strong> — é de onde vem o <code class="inline">0x1B</code> do erro.</li>
+        <li><strong>Baixe a velocidade de upload:</strong> <strong>Tools → Upload Speed → 115200</strong>. Fica mais lento, porém bem mais confiável.</li>
+        <li><strong>Use a outra porta USB da placa</strong> (a marcada <code class="inline">UART</code>/<code class="inline">COM</code>, se a sua tiver duas): ela tem o circuito de auto-reset e costuma gravar <em>sem</em> precisar segurar o BOOT.</li>
+        <li><strong>Tire hubs e extensões do caminho</strong> — cabo direto numa porta do PC (no desktop, de preferência uma traseira).</li>
+      </ol>
+
+      <div class="callout info">
+        <div class="callout-title">⚙️ Ajustes em Tools que mudam tudo no ESP32-S3</div>
+        <p>Algumas opções do menu <strong>Tools</strong> controlam <em>como</em> a gravação é feita. Se o modo manual não resolveu, confira (e, onde indicado, alterne e tente de novo):</p>
+        <ul style="margin:0 0 8px; padding-left:18px; color:var(--text-2)">
+          <li><strong>Tools → USB CDC On Boot → <code class="inline">Enabled</code></strong>.</li>
+          <li><strong>Tools → Upload Speed → <code class="inline">115200</code></strong> (mais lento, bem mais confiável).</li>
+          <li><strong>Tools → Upload Mode</strong> (se existir no seu menu): tem duas opções — uma usa o chip-ponte UART, a outra usa a USB nativa. Se uma <strong>não conecta, alterne pra outra</strong> e tente o upload de novo. É um dos motivos mais comuns do <code class="inline">0x1B</code>: o jeito de resetar não bate com a porta que você está usando.</li>
+          <li><strong>Tools → Port</strong>: confirme que está apontando pra porta certa — e lembre que ela pode ter mudado depois do BOOT+RESET.</li>
+        </ul>
+        <p style="margin-bottom:0">Mexa em <strong>uma opção por vez</strong> e teste, pra saber qual foi a que destravou.</p>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">💡 Por que isso acontece logo no primeiro upload</div>
+        <p style="margin-bottom:0">No ESP32-S3, o "auto-reset" (que deveria botar a placa em modo de gravação automaticamente) depende do circuito da placa e da porta usada. Quando ele não funciona, a placa fica rodando o programa antigo e "fala" na serial ao mesmo tempo que o IDE tenta conversar — daí o choque. O modo manual (BOOT + RESET) força a parada e corta o ruído. Depois do primeiro upload, muitas placas passam a aceitar sem o rito.</p>
       </div>
     </section>
 
@@ -264,6 +391,13 @@ void loop() {
         <p>Se o <code class="inline">Serial.begin()</code> está em 115200 e o monitor está em 9600, você vai ver <strong>símbolos malucos</strong> (algo tipo <code class="inline">⌐█▒▓</code>). É só ajustar pra mesma velocidade.</p>
       </div>
 
+      <div class="callout warn">
+        <div class="callout-title">🔌 O LED pisca, mas o monitor só mostra o "boot" e nada dos seus prints?</div>
+        <p>Sintoma: ao resetar, aparecem umas linhas tipo <code class="inline">boot:0x8 (SPI_FAST_FLASH_BOOT)</code>, <code class="inline">SPIWP:0xee</code>, <code class="inline">entry 0x...</code> — mas o seu <code class="inline">LED ligado / LED apagado</code> <strong>nunca</strong> aparece. É um detalhe clássico do ESP32-S3: ele tem <strong>dois "canais" de serial</strong> (a USB nativa do chip e o chip-ponte UART), e o seu <code class="inline">Serial</code> pode estar saindo por <em>um</em> enquanto você observa o <em>outro</em>.</p>
+        <p><strong>Jeito mais simples de resolver:</strong> vá em <strong>Tools → USB CDC On Boot → <code class="inline">Disabled</code></strong> e <strong>regrave o código</strong>. Isso faz o <code class="inline">Serial</code> sair pela <em>mesma</em> porta (<code class="inline">COMx</code> do chip-ponte) que você já usa pra gravar — e os prints passam a aparecer.</p>
+        <p style="margin-bottom:0"><strong>Alternativa (sem regravar):</strong> se quiser manter <code class="inline">USB CDC On Boot = Enabled</code>, os prints saem pela <strong>USB nativa</strong>, que costuma ser <em>outra</em> porta. Abra <strong>Tools → Port</strong> e veja se existe uma segunda <code class="inline">COMx</code> — é nela que o monitor vai mostrar seu texto. (Se só existe uma porta, é sinal de que a USB nativa não está ligada ao PC; aí o caminho é o <code class="inline">Disabled</code> acima.)</p>
+      </div>
+
       <h3>Os comandos que você vai usar 1000 vezes</h3>
       <div class="table-wrap">
         <table>
@@ -287,7 +421,6 @@ void loop() {
 int contador = 0;
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
   Serial.begin(115200);
   Serial.println("Setup completo!");
 }
@@ -296,9 +429,9 @@ void loop() {
   contador++;
   Serial.printf("Piscada nº %d\n", contador);
 
-  digitalWrite(LED_PIN, HIGH);
+  rgbLedWrite(LED_PIN, 0, 40, 0);  // acende verde
   delay(300);
-  digitalWrite(LED_PIN, LOW);
+  rgbLedWrite(LED_PIN, 0, 0, 0);   // apaga
   delay(300);
 }</code></pre>
       </div>

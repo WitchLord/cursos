@@ -245,35 +245,34 @@
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // Passada ÚNICA: cada trecho do código é consumido uma vez só, então o
+  // realce nunca re-processa o HTML que ele mesmo injetou (evita a cascata
+  // que sujava URLs como https://...). URLs são preservadas intactas.
+  const TOKEN = /(https?:\/\/[^\s"'<>]+)|(\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#\w+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+
   function highlight(code) {
-    // Quebra preservando linhas
-    const lines = escapeHTML(code).split('\n');
-    return lines.map(line => {
-      // Comentários
-      line = line.replace(/(\/\/.*$)/g, '<span class="tk-comment">$1</span>');
-      // Strings
-      line = line.replace(/(&quot;[^&]*?&quot;|"[^"]*"|'[^']*')/g, '<span class="tk-str">$1</span>');
-      // Preprocessador #include / #define
-      line = line.replace(/(^|\s)(#\w+)/g, '$1<span class="tk-pre">$2</span>');
-      // Números
-      line = line.replace(/\b(\d+)\b/g, '<span class="tk-num">$1</span>');
-      // Palavras-chave
-      line = line.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (m) => {
-        if (KW.has(m)) return '<span class="tk-kw">' + m + '</span>';
-        return m;
-      });
-      // Funções: nome(  -> tk-fn
-      line = line.replace(/\b([A-Za-z_][A-Za-z0-9_]*)(\s*\()/g, (m, n, par) => {
-        if (KW.has(n)) return m;
-        return '<span class="tk-fn">' + n + '</span>' + par;
-      });
-      return line;
-    }).join('\n');
+    const esc = escapeHTML(code);
+    return esc.replace(TOKEN, function (m, url, comment, str, pre, num, word, offset, full) {
+      if (url)     return url; // URL fica intocada — nunca colorir nem cortar
+      if (comment) return '<span class="tk-comment">' + comment + '</span>';
+      if (str)     return '<span class="tk-str">' + str + '</span>';
+      if (pre)     return '<span class="tk-pre">' + pre + '</span>';
+      if (num)     return '<span class="tk-num">' + num + '</span>';
+      if (word) {
+        if (KW.has(word)) return '<span class="tk-kw">' + word + '</span>';
+        const after = full.slice(offset + word.length);
+        if (/^\s*\(/.test(after)) return '<span class="tk-fn">' + word + '</span>';
+        return word;
+      }
+      return m;
+    });
   }
 
   function setupHighlight() {
     document.querySelectorAll('.code-block pre code, .code-block pre').forEach(el => {
       if (el.dataset.hl === '1') return;
+      // blocos marcados com data-nohl (ex.: URLs puras) não são realçados
+      if (el.closest('[data-nohl]')) { el.dataset.hl = '1'; return; }
       // se tem <code> dentro, usa ele
       const target = el.querySelector('code') || el;
       const txt = target.textContent;
